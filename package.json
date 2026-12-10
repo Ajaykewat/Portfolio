@@ -8,12 +8,15 @@
     "start": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "check": "astro check"
+    "check": "astro check",
+    "test": "node --test tests/contact.test.mts"
   },
   "dependencies": {
+    "@netlify/functions": "^7.0.0",
     "@tailwindcss/vite": "^4.1.0",
     "astro": "^5.7.0",
     "firebase": "^13.5.0",
+    "resend": "^6.43.1",
     "tailwindcss": "^4.1.0"
   },
   "devDependencies": {

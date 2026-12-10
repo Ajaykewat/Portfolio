@@ -6,6 +6,14 @@
   NODE_VERSION = "22"
   ASTRO_BASE = "/"
 
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+[dev]
+  command = "npm run dev"
+  targetPort = 4321
+
 # Production branch: live
 [context.production]
   command = "npm run build"
@@ -31,4 +39,4 @@
     X-Frame-Options = "DENY"
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "camera=(), microphone=(), geolocation=()"
-    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://www.google.com https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https://www.google-analytics.com; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.cloudfunctions.net https://*.google-analytics.com https://analytics.google.com https://firebaseinstallations.googleapis.com https://firebase.googleapis.com https://firestore.googleapis.com https://content-firebaseappcheck.googleapis.com https://formsubmit.co; frame-src https://www.google.com https://www.recaptcha.net; base-uri 'self'; form-action 'self' https://formsubmit.co;"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://www.google.com https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https://www.google-analytics.com; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.cloudfunctions.net https://*.google-analytics.com https://analytics.google.com https://firebaseinstallations.googleapis.com https://firebase.googleapis.com https://firestore.googleapis.com https://content-firebaseappcheck.googleapis.com; frame-src https://www.google.com https://www.recaptcha.net; base-uri 'self'; form-action 'self';"

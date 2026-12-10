@@ -1,0 +1,537 @@
+---
+import Icon from '@components/Icon.astro';
+import { profile } from '@data/profile';
+
+interface Props {
+  heading?: string;
+  subheading?: string;
+  recipientEmail?: string;
+  showTopicPills?: boolean;
+}
+
+const {
+  heading = 'Project Brief Builder',
+  subheading = 'Share your project details or question below—your message goes straight to my inbox and I reply directly.',
+  recipientEmail = profile.contact.email,
+  showTopicPills = true,
+} = Astro.props;
+
+const quickSubjects = [
+  'Build a New Mobile App (iOS & Android)',
+  'Fix / Rescue an Existing Mobile App',
+  'Free 10-Min App Health Check',
+  'Payments & Real-Time Tracking Integration',
+  'API Integration (.NET MVC / MS SQL)',
+  'Play Store & App Store Publishing',
+  'Dedicated Product Partner',
+];
+---
+
+<div class="surface-card rounded-3xl p-6 sm:p-8">
+  <h2 class="font-display text-xl font-bold text-[var(--text-primary)]">
+    {heading}
+  </h2>
+  <p class="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+    {subheading}
+  </p>
+
+  <form
+    id="contact-form"
+    method="POST"
+    action="/api/contact"
+    novalidate
+    data-recipient={recipientEmail}
+    class="mt-6 space-y-5"
+  >
+    <!-- Honeypot field for spam bots (display:none + non-semantic name prevents browser autofill) -->
+    <div class="hidden" aria-hidden="true">
+      <label for="cf-hp">Do not fill this field</label>
+      <input
+        id="cf-hp"
+        name="hp_field"
+        type="text"
+        tabindex="-1"
+        autocomplete="new-password"
+        value=""
+      />
+    </div>
+
+    {showTopicPills && (
+      <div>
+        <span class="block font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+          Quick Topics (Optional)
+        </span>
+        <div class="mt-2 flex flex-wrap gap-2" role="group" aria-label="Quick subject suggestions">
+          {quickSubjects.map((topic) => (
+            <button
+              type="button"
+              data-topic-pill={topic}
+              aria-pressed="false"
+              class="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3 py-1 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] cursor-pointer"
+            >
+              {topic}
+            </button>
+          ))}
+        </div>
+      </div>
+    )}
+
+    <div class="grid gap-4 sm:grid-cols-2">
+      <div>
+        <label for="cf-name" class="block text-xs font-semibold text-[var(--text-primary)]">
+          Your Name <span class="text-rose-500" aria-hidden="true">*</span>
+        </label>
+        <input
+          id="cf-name"
+          name="name"
+          type="text"
+          required
+          minlength="2"
+          maxlength="100"
+          autocomplete="name"
+          placeholder="Alex Sharma"
+          aria-describedby="cf-name-error"
+          class="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors focus:border-cyan-500 focus:outline-none"
+        />
+        <p id="cf-name-error" class="mt-1 hidden text-xs text-rose-600 dark:text-rose-400" role="alert"></p>
+      </div>
+
+      <div>
+        <label for="cf-email" class="block text-xs font-semibold text-[var(--text-primary)]">
+          Email Address <span class="text-rose-500" aria-hidden="true">*</span>
+        </label>
+        <input
+          id="cf-email"
+          name="email"
+          type="email"
+          required
+          maxlength="254"
+          autocomplete="email"
+          placeholder="alex@company.com"
+          aria-describedby="cf-email-error"
+          class="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors focus:border-cyan-500 focus:outline-none"
+        />
+        <p id="cf-email-error" class="mt-1 hidden text-xs text-rose-600 dark:text-rose-400" role="alert"></p>
+      </div>
+    </div>
+
+    <div>
+      <label for="cf-subject" class="block text-xs font-semibold text-[var(--text-primary)]">
+        Subject <span class="text-rose-500" aria-hidden="true">*</span>
+      </label>
+      <input
+        id="cf-subject"
+        name="subject"
+        type="text"
+        required
+        minlength="3"
+        maxlength="150"
+        placeholder="e.g., Build a New Mobile App (iOS & Android)"
+        aria-describedby="cf-subject-error"
+        class="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors focus:border-cyan-500 focus:outline-none"
+      />
+      <p id="cf-subject-error" class="mt-1 hidden text-xs text-rose-600 dark:text-rose-400" role="alert"></p>
+    </div>
+
+    <div>
+      <div class="flex items-center justify-between gap-2">
+        <label for="cf-message" class="block text-xs font-semibold text-[var(--text-primary)]">
+          Message <span class="text-rose-500" aria-hidden="true">*</span>
+        </label>
+        <span id="cf-message-count" class="font-mono text-[10px] text-[var(--text-muted)]">
+          0 / 5000
+        </span>
+      </div>
+      <textarea
+        id="cf-message"
+        name="message"
+        rows="5"
+        required
+        minlength="10"
+        maxlength="5000"
+        placeholder="Tell me about your project idea, bottleneck, or target timeline..."
+        aria-describedby="cf-message-error"
+        class="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors focus:border-cyan-500 focus:outline-none"
+      ></textarea>
+      <p id="cf-message-error" class="mt-1 hidden text-xs text-rose-600 dark:text-rose-400" role="alert"></p>
+    </div>
+
+    <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+      <button
+        type="submit"
+        id="cf-submit"
+        class="btn-shimmer inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-2xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white hover:bg-slate-800 dark:bg-cyan-400 dark:text-slate-950 dark:hover:bg-cyan-300 transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+      >
+        <span id="cf-submit-icon" class="inline-flex items-center">
+          <Icon name="mail" class="w-4 h-4" />
+        </span>
+        <svg
+          id="cf-submit-spinner"
+          class="hidden h-4 w-4 animate-spin"
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+        >
+          <circle
+            class="opacity-25"
+            cx="12"
+            cy="12"
+            r="10"
+            stroke="currentColor"
+            stroke-width="3"
+          />
+          <path
+            class="opacity-85"
+            fill="currentColor"
+            d="M4 12a8 8 0 0 1 8-8v3a5 5 0 0 0-5 5H4Z"
+          />
+        </svg>
+        <span id="cf-submit-label">Send Message</span>
+      </button>
+
+      <button
+        type="button"
+        id="cf-copy-brief"
+        class="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-5 py-3 text-sm font-semibold text-[var(--text-primary)] hover:border-cyan-500/50 transition-colors cursor-pointer"
+      >
+        <Icon name="copy" class="w-4 h-4" />
+        <span>Copy Brief</span>
+      </button>
+    </div>
+
+    <div
+      id="cf-feedback"
+      class="hidden rounded-xl px-4 py-3 text-xs font-medium leading-relaxed"
+      role="status"
+      aria-live="polite"
+    ></div>
+  </form>
+</div>
+
+<script>
+  type FieldKey = 'name' | 'email' | 'subject' | 'message';
+
+  interface ContactApiResponse {
+    ok?: boolean;
+    message?: string;
+    error?: string;
+    fieldErrors?: Partial<Record<FieldKey, string>>;
+  }
+
+  interface TelemetryBridge {
+    trackEvent?: (name: string, params?: Record<string, string | number | boolean>) => Promise<void>;
+  }
+
+  const EMAIL_REGEX =
+    /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
+
+  function initContactForm(): void {
+    const form = document.getElementById('contact-form') as HTMLFormElement | null;
+    if (!form || form.dataset.initialized === 'true') return;
+    form.dataset.initialized = 'true';
+
+    const nameInput = document.getElementById('cf-name') as HTMLInputElement | null;
+    const emailInput = document.getElementById('cf-email') as HTMLInputElement | null;
+    const subjectInput = document.getElementById('cf-subject') as HTMLInputElement | null;
+    const messageInput = document.getElementById('cf-message') as HTMLTextAreaElement | null;
+    const honeypotInput = document.getElementById('cf-hp') as HTMLInputElement | null;
+    const messageCountEl = document.getElementById('cf-message-count');
+
+    const submitBtn = document.getElementById('cf-submit') as HTMLButtonElement | null;
+    const submitLabel = document.getElementById('cf-submit-label');
+    const submitIcon = document.getElementById('cf-submit-icon');
+    const submitSpinner = document.getElementById('cf-submit-spinner');
+    const copyBtn = document.getElementById('cf-copy-brief') as HTMLButtonElement | null;
+    const feedback = document.getElementById('cf-feedback');
+
+    const pills = Array.from(form.querySelectorAll<HTMLButtonElement>('[data-topic-pill]'));
+
+    const fieldMap: Record<FieldKey, HTMLInputElement | HTMLTextAreaElement | null> = {
+      name: nameInput,
+      email: emailInput,
+      subject: subjectInput,
+      message: messageInput,
+    };
+
+    const errorMap: Record<FieldKey, HTMLElement | null> = {
+      name: document.getElementById('cf-name-error'),
+      email: document.getElementById('cf-email-error'),
+      subject: document.getElementById('cf-subject-error'),
+      message: document.getElementById('cf-message-error'),
+    };
+
+    let isSubmitting = false;
+
+    const pillActiveClass =
+      'rounded-full border px-3 py-1 text-xs font-medium transition-colors cursor-pointer border-cyan-500/50 bg-cyan-500/15 text-cyan-700 dark:text-cyan-300';
+    const pillIdleClass =
+      'rounded-full border px-3 py-1 text-xs font-medium transition-colors cursor-pointer border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]';
+
+    function syncActivePill(subjectVal: string): void {
+      const normalized = subjectVal.trim();
+      pills.forEach((pill) => {
+        const active = pill.getAttribute('data-topic-pill') === normalized;
+        pill.setAttribute('aria-pressed', active ? 'true' : 'false');
+        pill.className = active ? pillActiveClass : pillIdleClass;
+      });
+    }
+
+    function updateMessageCounter(): void {
+      if (!messageCountEl || !messageInput) return;
+      const len = messageInput.value.length;
+      messageCountEl.textContent = `${len} / 5000`;
+    }
+
+    function setFieldError(field: FieldKey, message: string | null): void {
+      const input = fieldMap[field];
+      const errorEl = errorMap[field];
+      if (!input || !errorEl) return;
+
+      if (message) {
+        errorEl.textContent = message;
+        errorEl.classList.remove('hidden');
+        input.setAttribute('aria-invalid', 'true');
+        input.classList.add('border-rose-500/70', 'focus:border-rose-500');
+        input.classList.remove('border-[var(--border-subtle)]', 'focus:border-cyan-500');
+      } else {
+        errorEl.textContent = '';
+        errorEl.classList.add('hidden');
+        input.removeAttribute('aria-invalid');
+        input.classList.remove('border-rose-500/70', 'focus:border-rose-500');
+        input.classList.add('border-[var(--border-subtle)]', 'focus:border-cyan-500');
+      }
+    }
+
+    function clearAllFieldErrors(): void {
+      (['name', 'email', 'subject', 'message'] as FieldKey[]).forEach((field) =>
+        setFieldError(field, null)
+      );
+    }
+
+    function showFeedback(text: string, type: 'success' | 'error'): void {
+      if (!feedback) return;
+      feedback.textContent = text;
+      feedback.setAttribute('role', type === 'error' ? 'alert' : 'status');
+      feedback.setAttribute('aria-live', type === 'error' ? 'assertive' : 'polite');
+      feedback.className =
+        type === 'error'
+          ? 'rounded-xl border border-rose-500/30 bg-rose-500/12 px-4 py-3 text-xs font-medium leading-relaxed text-rose-700 dark:text-rose-300'
+          : 'rounded-xl border border-emerald-500/30 bg-emerald-500/12 px-4 py-3 text-xs font-medium leading-relaxed text-emerald-700 dark:text-emerald-300';
+    }
+
+    function clearFeedback(): void {
+      if (!feedback) return;
+      feedback.textContent = '';
+      feedback.classList.add('hidden');
+    }
+
+    function setLoadingState(loading: boolean): void {
+      isSubmitting = loading;
+      form?.setAttribute('aria-busy', loading ? 'true' : 'false');
+      if (submitBtn) submitBtn.disabled = loading;
+      if (submitLabel) submitLabel.textContent = loading ? 'Sending Message...' : 'Send Message';
+      if (submitIcon) submitIcon.classList.toggle('hidden', loading);
+      if (submitSpinner) submitSpinner.classList.toggle('hidden', !loading);
+    }
+
+    function getValues() {
+      return {
+        name: (nameInput?.value ?? '').trim(),
+        email: (emailInput?.value ?? '').trim(),
+        subject: (subjectInput?.value ?? '').trim(),
+        message: (messageInput?.value ?? '').trim(),
+        hp_field: honeypotInput?.value ?? '',
+      };
+    }
+
+    function validateClient(values: ReturnType<typeof getValues>): Partial<Record<FieldKey, string>> {
+      const errors: Partial<Record<FieldKey, string>> = {};
+
+      if (!values.name) {
+        errors.name = 'Please enter your name.';
+      } else if (values.name.length < 2) {
+        errors.name = 'Name must be at least 2 characters.';
+      } else if (values.name.length > 100) {
+        errors.name = 'Name must be 100 characters or fewer.';
+      }
+
+      if (!values.email) {
+        errors.email = 'Please enter your email address.';
+      } else if (values.email.length > 254 || !EMAIL_REGEX.test(values.email)) {
+        errors.email = 'Please enter a valid email address.';
+      }
+
+      if (!values.subject) {
+        errors.subject = 'Please enter a subject.';
+      } else if (values.subject.length < 3) {
+        errors.subject = 'Subject must be at least 3 characters.';
+      } else if (values.subject.length > 150) {
+        errors.subject = 'Subject must be 150 characters or fewer.';
+      }
+
+      if (!values.message) {
+        errors.message = 'Please enter a message.';
+      } else if (values.message.length < 10) {
+        errors.message = 'Message must be at least 10 characters.';
+      } else if (values.message.length > 5000) {
+        errors.message = 'Message must be 5000 characters or fewer.';
+      }
+
+      return errors;
+    }
+
+    pills.forEach((pill) => {
+      pill.addEventListener('click', () => {
+        const topic = pill.getAttribute('data-topic-pill') ?? '';
+        if (subjectInput) {
+          subjectInput.value = topic;
+          setFieldError('subject', null);
+        }
+        syncActivePill(topic);
+      });
+    });
+
+    subjectInput?.addEventListener('input', () => {
+      syncActivePill(subjectInput.value);
+      setFieldError('subject', null);
+    });
+
+    nameInput?.addEventListener('input', () => setFieldError('name', null));
+    emailInput?.addEventListener('input', () => setFieldError('email', null));
+    messageInput?.addEventListener('input', () => {
+      setFieldError('message', null);
+      updateMessageCounter();
+    });
+
+    // Auto-prefill from Scope Estimator or Free Health Check query params
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const paramTopic = params.get('topic') || params.get('subject');
+      const paramBrief = params.get('brief') || params.get('message');
+      if (paramTopic && subjectInput) {
+        subjectInput.value = paramTopic;
+        syncActivePill(paramTopic);
+      }
+      if (paramBrief && messageInput) {
+        messageInput.value = paramBrief;
+      }
+      if (window.location.hash === '#project-brief' && nameInput) {
+        setTimeout(() => nameInput.focus({ preventScroll: true }), 250);
+      }
+    } catch {
+      // Ignore malformed query string
+    }
+
+    updateMessageCounter();
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (isSubmitting) return;
+
+      clearFeedback();
+      clearAllFieldErrors();
+
+      const values = getValues();
+      const clientErrors = validateClient(values);
+      const errorKeys = Object.keys(clientErrors) as FieldKey[];
+
+      if (errorKeys.length > 0) {
+        errorKeys.forEach((key) => setFieldError(key, clientErrors[key] ?? null));
+        fieldMap[errorKeys[0]]?.focus();
+        showFeedback('Please fix the highlighted fields before sending.', 'error');
+        return;
+      }
+
+      setLoadingState(true);
+
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(() => controller.abort(), 15_000);
+
+      try {
+        const response = await fetch('/api/contact', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          },
+          signal: controller.signal,
+          body: JSON.stringify(values),
+        });
+
+        const payload = (await response.json().catch(() => ({}))) as ContactApiResponse;
+
+        if (response.ok && payload.ok) {
+          form.reset();
+          syncActivePill('');
+          updateMessageCounter();
+          showFeedback(
+            payload.message ||
+              "Thanks for reaching out! Your message has been sent and I'll get back to you soon.",
+            'success'
+          );
+
+          const telemetry = (window as unknown as { __bwaTelemetry?: TelemetryBridge })
+            .__bwaTelemetry;
+          if (telemetry?.trackEvent) {
+            void telemetry.trackEvent('contact_form_submitted', {
+              source_page: window.location.pathname,
+            });
+          }
+          return;
+        }
+
+        if (payload.fieldErrors) {
+          const serverErrorKeys = Object.keys(payload.fieldErrors) as FieldKey[];
+          serverErrorKeys.forEach((key) => {
+            if (key in fieldMap) {
+              setFieldError(key, payload.fieldErrors?.[key] ?? null);
+            }
+          });
+          if (serverErrorKeys.length > 0) {
+            fieldMap[serverErrorKeys[0]]?.focus();
+          }
+        }
+
+        if (response.status === 429) {
+          showFeedback(
+            payload.error ||
+              'Too many requests. Please wait a minute before sending another message.',
+            'error'
+          );
+          return;
+        }
+
+        showFeedback(
+          payload.error ||
+            "We couldn't send your message right now. Please try again in a moment.",
+          'error'
+        );
+      } catch (err) {
+        const isTimeout = err instanceof DOMException && err.name === 'AbortError';
+        showFeedback(
+          isTimeout
+            ? 'The request timed out. Please check your connection and try again.'
+            : 'Network error while sending your message. Please try again in a moment.',
+          'error'
+        );
+      } finally {
+        window.clearTimeout(timeoutId);
+        setLoadingState(false);
+      }
+    });
+
+    copyBtn?.addEventListener('click', async () => {
+      const { name, email, subject, message } = getValues();
+      const resolvedSubject = subject || 'Project Inquiry';
+      const body = `Hi Ajay,\n\nSubject: ${resolvedSubject}\nFrom: ${name || 'Visitor'}${email ? ` (${email})` : ''}\n\n${message}\n`;
+      try {
+        await navigator.clipboard.writeText(`Subject: ${resolvedSubject}\n\n${body}`);
+        showFeedback('Project brief copied to your clipboard!', 'success');
+      } catch {
+        showFeedback('Unable to access clipboard — please copy directly from the form.', 'error');
+      }
+    });
+  }
+
+  initContactForm();
+</script>
