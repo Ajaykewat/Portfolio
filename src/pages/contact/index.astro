@@ -1,11 +1,14 @@
 ---
 import BaseLayout from '@layouts/BaseLayout.astro';
 import Icon from '@components/Icon.astro';
+import SectionHeader from '@components/SectionHeader.astro';
+import FaqAccordion from '@components/FaqAccordion.astro';
 import { profile } from '@data/profile';
 
 const inquiryTopics = [
   'Build a New Mobile App (iOS & Android)',
   'Fix / Rescue an Existing Mobile App',
+  'Free 10-Min App Health Check',
   'Payments & Real-Time Tracking Integration',
   'API Integration (.NET MVC / MS SQL)',
   'Play Store & App Store Publishing',
@@ -14,11 +17,12 @@ const inquiryTopics = [
 ---
 
 <BaseLayout
-  title={`Hire & Contact — ${profile.name}`}
+  title={`Hire & Contact — ${profile.brandName}`}
   description="Start a project or solve a mobile engineering bottleneck with Ajay Kewat."
 >
-  <section class="border-b border-[var(--border-subtle)] hero-glow">
-    <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
+  <section class="relative overflow-hidden border-b border-[var(--border-subtle)] hero-glow">
+    <div class="pointer-events-none absolute -top-20 right-10 h-72 w-72 rounded-full bg-amber-500/15 blur-3xl orb-float-slow"></div>
+    <div class="relative mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
       <p class="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-amber-600 dark:text-amber-400">
         <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
         <span>Work With Me</span>
@@ -105,17 +109,34 @@ const inquiryTopics = [
         </div>
       </div>
 
-      <!-- Interactive Project Brief Builder -->
-      <div class="lg:col-span-7">
+      <!-- Interactive Project Brief Builder (Direct Email + Netlify Forms) -->
+      <div id="project-brief" class="lg:col-span-7 scroll-mt-24">
         <div class="surface-card rounded-3xl p-6 sm:p-8">
           <h2 class="font-display text-xl font-bold text-[var(--text-primary)]">
             Project Brief Builder
           </h2>
           <p class="mt-1 text-xs text-[var(--text-secondary)]">
-            Pick what you need help with and outline your goals—send straight via your email app or copy a structured brief in one click.
+            Pick what you need help with and submit directly—your message goes straight to my inbox without needing a desktop mail app.
           </p>
 
-          <form id="contact-form" class="mt-6 space-y-5" data-recipient={profile.contact.email}>
+          <form
+            id="contact-form"
+            name="project-inquiry"
+            method="POST"
+            data-netlify="true"
+            netlify-honeypot="bot-field"
+            data-recipient={profile.contact.email}
+            class="mt-6 space-y-5"
+          >
+            <!-- Netlify Forms Hidden Metadata + Spam Honeypot -->
+            <input type="hidden" name="form-name" value="project-inquiry" />
+            <p class="hidden" aria-hidden="true">
+              <label>
+                Leave this empty if you are human:
+                <input name="bot-field" tabindex="-1" autocomplete="off" />
+              </label>
+            </p>
+
             <div>
               <label class="block font-mono text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                 What Are We Solving?
@@ -136,7 +157,7 @@ const inquiryTopics = [
                   </button>
                 ))}
               </div>
-              <input type="hidden" id="cf-topic" value={inquiryTopics[0]} />
+              <input type="hidden" id="cf-topic" name="topic" value={inquiryTopics[0]} />
             </div>
 
             <div class="grid gap-4 sm:grid-cols-2">
@@ -146,6 +167,7 @@ const inquiryTopics = [
                 </label>
                 <input
                   id="cf-name"
+                  name="name"
                   type="text"
                   required
                   placeholder="Alex Sharma"
@@ -158,6 +180,7 @@ const inquiryTopics = [
                 </label>
                 <input
                   id="cf-email"
+                  name="email"
                   type="email"
                   required
                   placeholder="alex@company.com"
@@ -172,9 +195,10 @@ const inquiryTopics = [
               </label>
               <textarea
                 id="cf-message"
+                name="message"
                 rows="5"
                 required
-                placeholder="Example: We need an iOS & Android app with live order tracking and Razorpay/Stripe checkout, targeting launch in 8 weeks..."
+                placeholder="Example: We need an iOS & Android app with live order tracking and payment checkout, targeting launch in 8 weeks..."
                 class="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-cyan-500 focus:outline-none"
               ></textarea>
             </div>
@@ -182,10 +206,11 @@ const inquiryTopics = [
             <div class="flex flex-wrap items-center gap-3">
               <button
                 type="submit"
-                class="inline-flex items-center gap-2 rounded-2xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white hover:bg-slate-800 dark:bg-cyan-400 dark:text-slate-950 dark:hover:bg-cyan-300 transition-colors cursor-pointer"
+                id="cf-submit"
+                class="btn-shimmer inline-flex items-center gap-2 rounded-2xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white hover:bg-slate-800 dark:bg-cyan-400 dark:text-slate-950 dark:hover:bg-cyan-300 transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-wait"
               >
                 <Icon name="mail" class="w-4 h-4" />
-                <span>Send Project Brief</span>
+                <span id="cf-submit-label">Send Project Brief</span>
               </button>
 
               <button
@@ -198,10 +223,22 @@ const inquiryTopics = [
               </button>
             </div>
 
-            <p id="cf-feedback" class="hidden rounded-xl bg-emerald-500/12 px-4 py-2.5 text-xs font-medium text-emerald-700 dark:text-emerald-300" role="status"></p>
+            <p id="cf-feedback" class="hidden rounded-xl px-4 py-3 text-xs font-medium leading-relaxed" role="status"></p>
           </form>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- Quick Buyer FAQ -->
+  <section class="mx-auto max-w-4xl px-4 pt-20 sm:px-6 lg:px-8">
+    <SectionHeader
+      eyebrow="Quick Answers"
+      title="Before We Start"
+      description="Common questions from founders and teams before kicking off a sprint or product build."
+    />
+    <div class="mt-8">
+      <FaqAccordion />
     </div>
   </section>
 
@@ -221,56 +258,161 @@ const inquiryTopics = [
       });
 
       const topicInput = document.getElementById('cf-topic');
+      const nameInput = document.getElementById('cf-name');
+      const emailInput = document.getElementById('cf-email');
+      const messageInput = document.getElementById('cf-message');
       const pills = Array.from(document.querySelectorAll('[data-topic-pill]'));
+
+      function selectTopicPill(targetVal) {
+        const matched = pills.find((p) => p.getAttribute('data-topic-pill') === targetVal);
+        if (!matched) return;
+        if (topicInput) topicInput.value = targetVal;
+        pills.forEach((p) => {
+          const active = p === matched;
+          p.className = active
+            ? 'rounded-full border px-3 py-1 text-xs font-medium transition-colors cursor-pointer border-cyan-500/50 bg-cyan-500/15 text-cyan-700 dark:text-cyan-300'
+            : 'rounded-full border px-3 py-1 text-xs font-medium transition-colors cursor-pointer border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]';
+        });
+      }
+
       pills.forEach((pill) => {
         pill.addEventListener('click', () => {
-          const val = pill.getAttribute('data-topic-pill') || '';
-          if (topicInput) topicInput.value = val;
-          pills.forEach((p) => {
-            const active = p === pill;
-            p.className = active
-              ? 'rounded-full border px-3 py-1 text-xs font-medium transition-colors cursor-pointer border-cyan-500/50 bg-cyan-500/15 text-cyan-700 dark:text-cyan-300'
-              : 'rounded-full border px-3 py-1 text-xs font-medium transition-colors cursor-pointer border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]';
-          });
+          selectTopicPill(pill.getAttribute('data-topic-pill') || '');
         });
       });
 
+      // Auto-prefill from Scope Estimator or Free Health Check query params
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const paramTopic = params.get('topic');
+        const paramBrief = params.get('brief');
+        if (paramTopic) selectTopicPill(paramTopic);
+        if (paramBrief && messageInput) messageInput.value = paramBrief;
+        if (window.location.hash === '#project-brief' && nameInput) {
+          setTimeout(() => nameInput.focus({ preventScroll: true }), 250);
+        }
+      } catch (_) {}
+
       const form = document.getElementById('contact-form');
+      const submitBtn = document.getElementById('cf-submit');
+      const submitLabel = document.getElementById('cf-submit-label');
       const copyBtn = document.getElementById('cf-copy-brief');
       const feedback = document.getElementById('cf-feedback');
 
-      function buildMessage() {
-        const name = (document.getElementById('cf-name')?.value || '').trim();
-        const email = (document.getElementById('cf-email')?.value || '').trim();
-        const topic = (document.getElementById('cf-topic')?.value || 'Project Inquiry').trim();
-        const message = (document.getElementById('cf-message')?.value || '').trim();
-        const subject = `[Project Inquiry] ${topic} — ${name || 'New Client'}`;
-        const body = `Hi Ajay,\n\nGoal: ${topic}\nFrom: ${name} (${email})\n\n${message}\n`;
-        return { subject, body };
+      function getFormValues() {
+        return {
+          name: (nameInput?.value || '').trim(),
+          email: (emailInput?.value || '').trim(),
+          topic: (topicInput?.value || 'Project Inquiry').trim(),
+          message: (messageInput?.value || '').trim(),
+        };
       }
 
-      function showStatus(text) {
+      function showStatus(text, type = 'success') {
         if (!feedback) return;
         feedback.textContent = text;
-        feedback.classList.remove('hidden');
+        feedback.className =
+          type === 'error'
+            ? 'rounded-xl border border-rose-500/30 bg-rose-500/12 px-4 py-3 text-xs font-medium leading-relaxed text-rose-700 dark:text-rose-300'
+            : 'rounded-xl border border-emerald-500/30 bg-emerald-500/12 px-4 py-3 text-xs font-medium leading-relaxed text-emerald-700 dark:text-emerald-300';
       }
 
-      form?.addEventListener('submit', (e) => {
+      form?.addEventListener('submit', async (e) => {
         e.preventDefault();
         const recipient = form.getAttribute('data-recipient') || '';
-        const { subject, body } = buildMessage();
-        const mailto = `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-        window.location.href = mailto;
-        showStatus('Opening your email app with the pre-filled project brief...');
+        const { name, email, topic, message } = getFormValues();
+        const subject = `[BuildWithAjay] ${topic} — ${name || 'New Lead'}`;
+
+        if (submitBtn) submitBtn.disabled = true;
+        if (submitLabel) submitLabel.textContent = 'Sending Brief...';
+
+        let delivered = false;
+        const isLocal =
+          window.location.hostname === 'localhost' ||
+          window.location.hostname === '127.0.0.1';
+
+        // 1. Save encrypted lead to Firebase Cloud Firestore (`inquiries` collection) + track Analytics
+        try {
+          if (window.__bwaTelemetry && typeof window.__bwaTelemetry.saveInquiryToFirestore === 'function') {
+            const savedToFirebase = await window.__bwaTelemetry.saveInquiryToFirestore({
+              name,
+              email,
+              topic,
+              message,
+              sourcePage: window.location.pathname,
+            });
+            if (savedToFirebase) delivered = true;
+          }
+        } catch (_) {}
+
+        // 2. Capture in Netlify Forms when running on Netlify
+        if (!isLocal) {
+          try {
+            const netlifyPayload = new URLSearchParams({
+              'form-name': 'project-inquiry',
+              topic,
+              name,
+              email,
+              message,
+            });
+            const netRes = await fetch('/', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+              body: netlifyPayload.toString(),
+            });
+            if (netRes.ok) delivered = true;
+          } catch (_) {}
+        }
+
+        // 3. Send instant email to recipient inbox via FormSubmit AJAX (works on Netlify & localhost)
+        try {
+          const emailRes = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(recipient)}`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Accept: 'application/json',
+            },
+            body: JSON.stringify({
+              _subject: subject,
+              _replyto: email,
+              _template: 'table',
+              _captcha: 'false',
+              Topic: topic,
+              Name: name,
+              Email: email,
+              Message: message,
+            }),
+          });
+          if (emailRes.ok) delivered = true;
+        } catch (_) {}
+
+        if (submitBtn) submitBtn.disabled = false;
+        if (submitLabel) submitLabel.textContent = 'Send Project Brief';
+
+        if (delivered) {
+          form.reset();
+          selectTopicPill(pills[0]?.getAttribute('data-topic-pill') || '');
+          showStatus(
+            `Message sent! Your brief has been delivered to ${recipient}. I'll get back to you shortly.`,
+            'success'
+          );
+        } else {
+          showStatus(
+            `Could not submit automatically right now (check your network connection). Please click "Copy Brief" and email ${recipient} directly.`,
+            'error'
+          );
+        }
       });
 
       copyBtn?.addEventListener('click', async () => {
-        const { subject, body } = buildMessage();
+        const { name, email, topic, message } = getFormValues();
+        const subject = `[BuildWithAjay] ${topic} — ${name || 'New Lead'}`;
+        const body = `Hi Ajay,\n\nGoal: ${topic}\nFrom: ${name} (${email})\n\n${message}\n`;
         try {
           await navigator.clipboard.writeText(`Subject: ${subject}\n\n${body}`);
-          showStatus('Project brief copied to your clipboard!');
+          showStatus('Project brief copied to your clipboard!', 'success');
         } catch (_) {
-          showStatus('Unable to access clipboard — please use Send Project Brief.');
+          showStatus('Unable to access clipboard — please copy directly from the form.', 'error');
         }
       });
     })();

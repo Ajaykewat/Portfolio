@@ -1,0 +1,51 @@
+---
+import { withBase } from '@lib/paths';
+import Icon from './Icon.astro';
+
+const prefillParams = new URLSearchParams({
+  topic: 'Free 10-Min App Health Check',
+  brief:
+    'Hi Ajay, I would love a free 10-minute App Health Check.\n\nApp name / store link:\nMain issue or bottleneck (performance, crashes, UX, or store rejection):\n',
+});
+const auditHref = `${withBase('/contact')}?${prefillParams.toString()}`;
+---
+
+<div data-reveal class="surface-card surface-card-interactive relative overflow-hidden rounded-3xl p-6 sm:p-8 border-emerald-500/30">
+  <div class="pointer-events-none absolute inset-0 bg-gradient-to-r from-emerald-500/10 via-cyan-500/8 to-transparent"></div>
+  <div class="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+    <div class="max-w-2xl space-y-2.5">
+      <span class="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/12 px-3 py-0.5 font-mono text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+        <Icon name="sparkles" class="w-3.5 h-3.5" />
+        <span>Free Offer &middot; Zero Obligation</span>
+      </span>
+      <h3 class="font-display text-2xl font-bold text-[var(--text-primary)]">
+        Get a Free 10-Minute App Health Check
+      </h3>
+      <p class="text-sm leading-relaxed text-[var(--text-secondary)]">
+        Already have an app that feels slow, crashes on checkout, or got rejected by Google Play / Apple? Send me your app link or bottleneck—I'll send back a sharp, actionable fix checklist you can use right away.
+      </p>
+      <div class="flex flex-wrap gap-x-5 gap-y-1.5 pt-1 text-xs text-[var(--text-muted)]">
+        <span class="inline-flex items-center gap-1.5">
+          <Icon name="check" class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+          UX &amp; Flow Bottlenecks
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <Icon name="check" class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+          Performance &amp; Crash Risks
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <Icon name="check" class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+          Store-Readiness Audit
+        </span>
+      </div>
+    </div>
+
+    <a
+      href={auditHref}
+      class="btn-shimmer inline-flex shrink-0 items-center justify-center gap-2 self-start lg:self-center rounded-2xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white hover:bg-emerald-500 dark:bg-emerald-400 dark:text-slate-950 dark:hover:bg-emerald-300 transition-colors"
+    >
+      <span>Request Free Health Check</span>
+      <Icon name="arrow-right" class="w-4 h-4" />
+    </a>
+  </div>
+</div>

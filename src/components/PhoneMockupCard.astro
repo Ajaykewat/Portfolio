@@ -64,19 +64,22 @@ const style = accentStyles[accent] ?? accentStyles.cyan;
 ---
 
 <div
+  data-phone-stage
   class:list={[
-    'relative overflow-hidden rounded-2xl bg-gradient-to-br border border-[var(--border-subtle)] flex items-end justify-center px-5 pt-5',
+    'phone-stage relative overflow-hidden rounded-2xl bg-gradient-to-br border border-[var(--border-subtle)] flex items-end justify-center px-5 pt-5',
     style.glow,
     compact ? 'h-52' : 'h-60',
   ]}
 >
-  <!-- Subtle ambient dot grid inside stage -->
+  <!-- Subtle ambient dot grid + drifting glow inside stage -->
   <div class="pointer-events-none absolute inset-0 bg-grid-pattern opacity-60"></div>
+  <div class={`pointer-events-none absolute -top-10 -right-10 h-32 w-32 rounded-full blur-2xl opacity-35 orb-float-slow ${style.dot}`}></div>
 
-  <!-- CSS Phone Device Frame -->
+  <!-- CSS Phone Device Frame with 3D Tilt -->
   <div
+    data-phone-frame
     class:list={[
-      'phone-frame relative z-10 w-full max-w-[235px] rounded-t-[26px] border-x-[4px] border-t-[4px] border-slate-700/80 p-2.5 pb-3 text-slate-100 transition-transform duration-300 group-hover:-translate-y-1.5',
+      'phone-frame phone-bob relative z-10 w-full max-w-[235px] rounded-t-[26px] border-x-[4px] border-t-[4px] border-slate-700/80 p-2.5 pb-3 text-slate-100',
       compact ? 'h-[192px]' : 'h-[214px]',
     ]}
   >
@@ -97,7 +100,7 @@ const style = accentStyles[accent] ?? accentStyles.cyan;
           {appLabel}
         </span>
         <span class={`inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[8px] font-medium ${style.badge}`}>
-          <span class={`h-1 w-1 rounded-full ${style.dot}`}></span>
+          <span class={`h-1.5 w-1.5 rounded-full animate-pulse ${style.dot}`}></span>
           {statusPill}
         </span>
       </div>

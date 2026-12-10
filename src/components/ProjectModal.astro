@@ -137,6 +137,13 @@ import Icon from './Icon.astro';
       modal.classList.remove('hidden');
       modal.classList.add('flex');
       document.body.style.overflow = 'hidden';
+
+      if (window.__bwaTelemetry && typeof window.__bwaTelemetry.trackEvent === 'function') {
+        window.__bwaTelemetry.trackEvent('project_quick_inspect', {
+          project_id: payload.id || 'unknown',
+          category: payload.category || 'unknown',
+        });
+      }
     }
 
     document.addEventListener('click', (e) => {

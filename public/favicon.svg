@@ -2,10 +2,11 @@
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#06b6d4"/>
-      <stop offset="100%" stop-color="#6366f1"/>
+      <stop offset="50%" stop-color="#6366f1"/>
+      <stop offset="100%" stop-color="#10b981"/>
     </linearGradient>
   </defs>
   <rect width="64" height="64" rx="16" fill="#0b1120"/>
   <rect x="2" y="2" width="60" height="60" rx="14" stroke="url(#bg)" stroke-width="2.5"/>
-  <text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#f8fafc" font-family="system-ui, -apple-system, sans-serif" font-weight="700" font-size="24" letter-spacing="-1">AK</text>
+  <text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#f8fafc" font-family="system-ui, -apple-system, sans-serif" font-weight="800" font-size="19" letter-spacing="-0.8">BWA</text>
 </svg>

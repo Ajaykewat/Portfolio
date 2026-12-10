@@ -40,7 +40,14 @@ export interface EngagementModel {
   highlights: string[];
 }
 
+export interface FaqItem {
+  question: string;
+  answer: string;
+}
+
 export const profile = {
+  brandName: 'BuildWithAjay',
+  brandMark: 'BWA',
   name: 'Ajay Kewat',
   initials: 'AK',
   role: 'Mobile Product Engineer & Problem Solver',
@@ -241,4 +248,38 @@ export const profile = {
       highlights: ['Direct collaboration with UI/UX & QA', 'Predictable release cadence', 'Long-term maintenance & upgrades'],
     },
   ] as EngagementModel[],
+
+  /** Buyer FAQ — Answering Key Questions Upfront */
+  faqs: [
+    {
+      question: 'Can you jump into an existing codebase to fix crashes or finish stalled features?',
+      answer:
+        'Yes. A large part of my work involves auditing existing mobile codebases, tracing tough bugs or performance bottlenecks, cleaning up unstable state/navigation flows, and getting stalled updates live without forcing an unnecessary rewrite.',
+    },
+    {
+      question: 'Do you handle both Google Play Store and Apple App Store submissions?',
+      answer:
+        'Yes—end to end. From build signing, bundle IDs, and store compliance requirements to resolving Apple/Google review rejections and shipping clean updates, I handle the entire release pipeline.',
+    },
+    {
+      question: 'Can you also work on the backend APIs and database, or only the mobile app?',
+      answer:
+        'I work comfortably across the mobile front-end as well as .NET MVC REST APIs, Firebase services, and MS SQL Server (SSMS). That means fewer handoff delays, leaner API payloads, and faster end-to-end debugging.',
+    },
+    {
+      question: 'How fast can we get a first working version in my hands?',
+      answer:
+        'Focused rescue sprints or feature integrations typically ship within 1–2 weeks. A full cross-platform MVP usually reaches an interactive test build within the first 2–3 weeks, with store-ready delivery in 4–8 weeks depending on scope.',
+    },
+    {
+      question: 'What happens during the free 10-minute App Health Check?',
+      answer:
+        'Share your live store link, test build, or brief description of what is slowing you down. I review UX friction, performance risks, crash patterns, and store-readiness—and send back a short, practical checklist of what to fix first, with zero obligation.',
+    },
+    {
+      question: 'How do we collaborate and track progress during a project?',
+      answer:
+        'Clear weekly milestones, clean Git pull requests, and regular installable test builds on your phone so you see real progress instead of status slides. I collaborate smoothly with your designers, QA testers, or directly with you.',
+    },
+  ] as FaqItem[],
 };

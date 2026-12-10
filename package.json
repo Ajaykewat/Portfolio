@@ -1,5 +1,5 @@
 {
-  "name": "ajay-kewat-portfolio",
+  "name": "buildwithajay",
   "type": "module",
   "version": "2.0.0",
   "private": true,
@@ -11,9 +11,10 @@
     "check": "astro check"
   },
   "dependencies": {
+    "@tailwindcss/vite": "^4.1.0",
     "astro": "^5.7.0",
-    "tailwindcss": "^4.1.0",
-    "@tailwindcss/vite": "^4.1.0"
+    "firebase": "^13.5.0",
+    "tailwindcss": "^4.1.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.4",

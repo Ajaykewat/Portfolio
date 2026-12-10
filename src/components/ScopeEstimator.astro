@@ -1,0 +1,333 @@
+---
+import { withBase } from '@lib/paths';
+import Icon from './Icon.astro';
+
+const contactBaseUrl = withBase('/contact');
+
+const startingPoints = [
+  { id: 'mvp', label: 'New Mobile App (0 → 1)', baseWeeks: 3, topic: 'Build a New Mobile App (iOS & Android)' },
+  { id: 'rescue', label: 'Fix / Rescue Existing App', baseWeeks: 1, topic: 'Fix / Rescue an Existing Mobile App' },
+  { id: 'upgrade', label: 'Add Features & Integrations', baseWeeks: 1.5, topic: 'Payments & Real-Time Tracking Integration' },
+];
+
+const platformChoices = [
+  { id: 'both', label: 'iOS & Android', multiplier: 1.15 },
+  { id: 'android', label: 'Android Only', multiplier: 1.0 },
+  { id: 'ios', label: 'iOS Only', multiplier: 1.0 },
+];
+
+const capabilities = [
+  { id: 'payments', label: 'Payment Gateway & Checkout', weeks: 1.0, milestone: 'Resilient checkout & payment confirmation flows' },
+  { id: 'tracking', label: 'Live Order / Status Tracking', weeks: 1.2, milestone: 'Real-time status tracking & state sync' },
+  { id: 'push', label: 'Push Notifications & Alerts', weeks: 0.5, milestone: 'Firebase push notifications & circular alerts' },
+  { id: 'backend', label: '.NET MVC API & SQL Integration', weeks: 1.5, milestone: 'Connected REST APIs & MS SQL data pipelines' },
+  { id: 'stores', label: 'Play Store & App Store Launch', weeks: 0.7, milestone: 'Signed release builds & store review handling' },
+  { id: 'perf', label: 'Crash Fixes & Speed Tuning', weeks: 0.8, milestone: 'Root-cause debugging, QA hardening & optimization' },
+];
+---
+
+<div
+  id="scope-estimator"
+  data-reveal
+  data-contact-url={contactBaseUrl}
+  class="surface-card rounded-3xl p-6 sm:p-8"
+>
+  <div class="grid gap-8 lg:grid-cols-12">
+    <!-- Left Controls -->
+    <div class="lg:col-span-7 space-y-6">
+      <div>
+        <p class="font-mono text-[11px] font-semibold uppercase tracking-wider text-cyan-700 dark:text-cyan-400">
+          Step 1 &middot; Starting Point
+        </p>
+        <div class="mt-2.5 flex flex-wrap gap-2">
+          {startingPoints.map((sp, idx) => (
+            <button
+              type="button"
+              data-est-stage={sp.id}
+              data-est-weeks={sp.baseWeeks}
+              data-est-label={sp.label}
+              data-est-topic={sp.topic}
+              class:list={[
+                'rounded-xl border px-3.5 py-2 text-xs font-semibold transition-all cursor-pointer',
+                idx === 0
+                  ? 'border-cyan-500/50 bg-slate-900 text-white dark:bg-cyan-400 dark:text-slate-950'
+                  : 'border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]',
+              ]}
+            >
+              {sp.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <p class="font-mono text-[11px] font-semibold uppercase tracking-wider text-cyan-700 dark:text-cyan-400">
+          Step 2 &middot; Target Platforms
+        </p>
+        <div class="mt-2.5 flex flex-wrap gap-2">
+          {platformChoices.map((plat, idx) => (
+            <button
+              type="button"
+              data-est-platform={plat.id}
+              data-est-mult={plat.multiplier}
+              data-est-label={plat.label}
+              class:list={[
+                'rounded-xl border px-3.5 py-2 text-xs font-semibold transition-all cursor-pointer',
+                idx === 0
+                  ? 'border-cyan-500/50 bg-cyan-500/15 text-cyan-700 dark:text-cyan-300'
+                  : 'border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]',
+              ]}
+            >
+              {plat.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <p class="font-mono text-[11px] font-semibold uppercase tracking-wider text-cyan-700 dark:text-cyan-400">
+          Step 3 &middot; Select What You Need
+        </p>
+        <div class="mt-2.5 grid gap-2 sm:grid-cols-2">
+          {capabilities.map((cap, idx) => {
+            const defaultChecked = idx === 0 || idx === 4;
+            return (
+              <button
+                type="button"
+                aria-pressed={defaultChecked ? 'true' : 'false'}
+                data-est-cap={cap.id}
+                data-est-weeks={cap.weeks}
+                data-est-label={cap.label}
+                data-est-milestone={cap.milestone}
+                class:list={[
+                  'flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left text-xs font-medium transition-all cursor-pointer',
+                  defaultChecked
+                    ? 'border-cyan-500/50 bg-cyan-500/12 text-[var(--text-primary)]'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]',
+                ]}
+              >
+                <span>{cap.label}</span>
+                <span
+                  data-cap-check
+                  class:list={[
+                    'inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-md border text-[10px]',
+                    defaultChecked
+                      ? 'border-cyan-500 bg-cyan-500 text-slate-950'
+                      : 'border-[var(--border-strong)] text-transparent',
+                  ]}
+                >
+                  &#10003;
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Live Estimate Summary -->
+    <div class="lg:col-span-5 flex flex-col justify-between rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-page)] p-6">
+      <div>
+        <span class="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-emerald-700 dark:text-emerald-400">
+          Live Scope Estimate
+        </span>
+
+        <div class="mt-4 grid grid-cols-2 gap-3">
+          <div class="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5">
+            <p class="font-mono text-[10px] uppercase text-[var(--text-muted)]">Est. Timeline</p>
+            <p id="est-timeline" class="mt-1 font-display text-xl font-bold text-[var(--text-primary)]">
+              5–7 Weeks
+            </p>
+          </div>
+          <div class="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5">
+            <p class="font-mono text-[10px] uppercase text-[var(--text-muted)]">Best Fit</p>
+            <p id="est-model" class="mt-1 font-display text-sm font-bold text-cyan-700 dark:text-cyan-300 leading-snug">
+              End-to-End App Build
+            </p>
+          </div>
+        </div>
+
+        <div class="mt-5">
+          <p class="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+            Key Milestones Included
+          </p>
+          <ul id="est-milestones" class="mt-2.5 space-y-2 text-xs text-[var(--text-secondary)]">
+            <li class="flex items-start gap-2">
+              <span class="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-500"></span>
+              <span>Architecture blueprint &amp; clickable mobile flow</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-500"></span>
+              <span>Resilient checkout &amp; payment confirmation flows</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-500"></span>
+              <span>Signed release builds &amp; store review handling</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="mt-6 space-y-2.5 border-t border-[var(--border-subtle)] pt-5">
+        <a
+          id="est-send-link"
+          href={contactBaseUrl}
+          class="btn-shimmer inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white hover:bg-slate-800 dark:bg-cyan-400 dark:text-slate-950 dark:hover:bg-cyan-300 transition-colors"
+        >
+          <span>Send This Scope to Ajay</span>
+          <Icon name="arrow-right" class="w-4 h-4" />
+        </a>
+        <p class="text-center font-mono text-[10px] text-[var(--text-muted)]">
+          Auto-fills your project brief &middot; No commitment required
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    const root = document.getElementById('scope-estimator');
+    if (!root) return;
+
+    const contactBase = root.getAttribute('data-contact-url') || '/contact';
+    const stageButtons = Array.from(root.querySelectorAll('[data-est-stage]'));
+    const platformButtons = Array.from(root.querySelectorAll('[data-est-platform]'));
+    const capButtons = Array.from(root.querySelectorAll('[data-est-cap]'));
+
+    const timelineEl = document.getElementById('est-timeline');
+    const modelEl = document.getElementById('est-model');
+    const milestonesEl = document.getElementById('est-milestones');
+    const sendLink = document.getElementById('est-send-link');
+
+    let selectedStage = stageButtons[0];
+    let selectedPlatform = platformButtons[0];
+
+    function recalculate() {
+      const baseWeeks = parseFloat(selectedStage?.getAttribute('data-est-weeks') || '3');
+      const stageId = selectedStage?.getAttribute('data-est-stage') || 'mvp';
+      const stageLabel = selectedStage?.getAttribute('data-est-label') || 'New Mobile App';
+      const stageTopic = selectedStage?.getAttribute('data-est-topic') || 'Build a New Mobile App (iOS & Android)';
+
+      const platMult = parseFloat(selectedPlatform?.getAttribute('data-est-mult') || '1.15');
+      const platLabel = selectedPlatform?.getAttribute('data-est-label') || 'iOS & Android';
+
+      const activeCaps = capButtons.filter((b) => b.getAttribute('aria-pressed') === 'true');
+      const capWeeks = activeCaps.reduce(
+        (sum, b) => sum + parseFloat(b.getAttribute('data-est-weeks') || '0'),
+        0
+      );
+
+      const totalRaw = (baseWeeks + capWeeks) * platMult;
+      const minW = Math.max(1, Math.round(totalRaw));
+      const maxW = Math.max(minW + 1, Math.round(totalRaw + Math.max(1, totalRaw * 0.3)));
+
+      let model = 'End-to-End App Build';
+      if (stageId === 'rescue') {
+        model = totalRaw <= 3 ? 'Problem-Solving Sprint' : 'App Rescue & Upgrade';
+      } else if (stageId === 'upgrade') {
+        model = totalRaw <= 3 ? 'Problem-Solving Sprint' : 'Dedicated Product Partner';
+      } else if (totalRaw >= 7.5) {
+        model = 'Dedicated Product Partner';
+      }
+
+      if (timelineEl) timelineEl.textContent = `${minW}–${maxW} Weeks`;
+      if (modelEl) modelEl.textContent = model;
+
+      const milestones = [
+        stageId === 'rescue'
+          ? 'Rapid codebase audit & root-cause diagnosis'
+          : 'Architecture blueprint & clickable mobile flow',
+        ...activeCaps.map((b) => b.getAttribute('data-est-milestone') || '').filter(Boolean),
+      ].slice(0, 5);
+
+      if (milestonesEl) {
+        milestonesEl.innerHTML = '';
+        milestones.forEach((m) => {
+          const li = document.createElement('li');
+          li.className = 'flex items-start gap-2';
+          const dot = document.createElement('span');
+          dot.className = 'mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-500';
+          const span = document.createElement('span');
+          span.textContent = m;
+          li.append(dot, span);
+          milestonesEl.appendChild(li);
+        });
+      }
+
+      const capLabels = activeCaps.map((b) => b.getAttribute('data-est-label')).filter(Boolean);
+      const briefText = [
+        `Scope Estimate Summary:`,
+        `- Starting Point: ${stageLabel}`,
+        `- Platforms: ${platLabel}`,
+        `- Capabilities: ${capLabels.length ? capLabels.join(', ') : 'Core mobile build'}`,
+        `- Estimated Window: ${minW}–${maxW} Weeks (${model})`,
+        ``,
+        `Additional details about my product/goal:`,
+      ].join('\n');
+
+      if (sendLink) {
+        const params = new URLSearchParams({
+          topic: stageTopic,
+          brief: briefText,
+        });
+        sendLink.setAttribute('href', `${contactBase}?${params.toString()}`);
+      }
+    }
+
+    stageButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectedStage = btn;
+        stageButtons.forEach((b) => {
+          const active = b === btn;
+          b.className = active
+            ? 'rounded-xl border px-3.5 py-2 text-xs font-semibold transition-all cursor-pointer border-cyan-500/50 bg-slate-900 text-white dark:bg-cyan-400 dark:text-slate-950'
+            : 'rounded-xl border px-3.5 py-2 text-xs font-semibold transition-all cursor-pointer border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]';
+        });
+        recalculate();
+      });
+    });
+
+    platformButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectedPlatform = btn;
+        platformButtons.forEach((b) => {
+          const active = b === btn;
+          b.className = active
+            ? 'rounded-xl border px-3.5 py-2 text-xs font-semibold transition-all cursor-pointer border-cyan-500/50 bg-cyan-500/15 text-cyan-700 dark:text-cyan-300'
+            : 'rounded-xl border px-3.5 py-2 text-xs font-semibold transition-all cursor-pointer border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]';
+        });
+        recalculate();
+      });
+    });
+
+    capButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const next = btn.getAttribute('aria-pressed') !== 'true';
+        btn.setAttribute('aria-pressed', String(next));
+        btn.className = next
+          ? 'flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left text-xs font-medium transition-all cursor-pointer border-cyan-500/50 bg-cyan-500/12 text-[var(--text-primary)]'
+          : 'flex items-center justify-between gap-2 rounded-xl border px-3.5 py-2.5 text-left text-xs font-medium transition-all cursor-pointer border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]';
+
+        const check = btn.querySelector('[data-cap-check]');
+        if (check) {
+          check.className = next
+            ? 'inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-md border text-[10px] border-cyan-500 bg-cyan-500 text-slate-950'
+            : 'inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-md border text-[10px] border-[var(--border-strong)] text-transparent';
+        }
+        recalculate();
+      });
+    });
+
+    recalculate();
+
+    sendLink?.addEventListener('click', () => {
+      if (window.__bwaTelemetry && typeof window.__bwaTelemetry.trackEvent === 'function') {
+        window.__bwaTelemetry.trackEvent('scope_estimator_sent', {
+          stage: selectedStage?.getAttribute('data-est-stage') || 'mvp',
+          platform: selectedPlatform?.getAttribute('data-est-platform') || 'both',
+        });
+      }
+    });
+  })();
+</script>

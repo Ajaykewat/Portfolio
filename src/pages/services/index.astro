@@ -2,6 +2,9 @@
 import BaseLayout from '@layouts/BaseLayout.astro';
 import Icon from '@components/Icon.astro';
 import SectionHeader from '@components/SectionHeader.astro';
+import ScopeEstimator from '@components/ScopeEstimator.astro';
+import HealthCheckBanner from '@components/HealthCheckBanner.astro';
+import FaqAccordion from '@components/FaqAccordion.astro';
 import { profile } from '@data/profile';
 import { withBase } from '@lib/paths';
 
@@ -14,11 +17,12 @@ const accentStyles: Record<string, string> = {
 ---
 
 <BaseLayout
-  title={`Services & Solutions — ${profile.name}`}
+  title={`Services & Solutions — ${profile.brandName}`}
   description="Cross-platform mobile app builds, payment & real-time tracking systems, .NET MVC API integrations, and app rescue services."
 >
-  <section class="border-b border-[var(--border-subtle)] hero-glow">
-    <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
+  <section class="relative overflow-hidden border-b border-[var(--border-subtle)] hero-glow">
+    <div class="pointer-events-none absolute -top-20 right-10 h-72 w-72 rounded-full bg-emerald-500/20 blur-3xl orb-float-slow"></div>
+    <div class="relative mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
       <p class="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-emerald-600 dark:text-emerald-400">
         <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
         <span>Services &amp; Capabilities</span>
@@ -35,7 +39,7 @@ const accentStyles: Record<string, string> = {
 
         <a
           href={withBase('/contact')}
-          class="inline-flex shrink-0 items-center gap-2 self-start lg:self-auto rounded-2xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white hover:bg-slate-800 dark:bg-cyan-400 dark:text-slate-950 dark:hover:bg-cyan-300 transition-colors"
+          class="btn-shimmer inline-flex shrink-0 items-center gap-2 self-start lg:self-auto rounded-2xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white hover:bg-slate-800 dark:bg-cyan-400 dark:text-slate-950 dark:hover:bg-cyan-300 transition-colors"
         >
           <span>Request a Project Quote</span>
           <Icon name="arrow-right" class="w-4 h-4" />
@@ -47,8 +51,12 @@ const accentStyles: Record<string, string> = {
   <!-- Core Service Offers -->
   <section class="mx-auto max-w-6xl px-4 pt-14 sm:px-6 lg:px-8">
     <div class="grid gap-6 md:grid-cols-2">
-      {profile.services.map((service) => (
-        <div class="surface-card surface-card-interactive flex flex-col justify-between rounded-3xl p-6 sm:p-7">
+      {profile.services.map((service, idx) => (
+        <div
+          data-reveal
+          data-reveal-delay={String(idx * 80)}
+          class="surface-card surface-card-interactive flex flex-col justify-between rounded-3xl p-6 sm:p-7"
+        >
           <div>
             <div class="flex items-center justify-between gap-2">
               <span
@@ -112,6 +120,24 @@ const accentStyles: Record<string, string> = {
     </div>
   </section>
 
+  <!-- Interactive Scope & Timeline Estimator -->
+  <section id="estimator" class="mx-auto max-w-6xl px-4 pt-20 sm:px-6 lg:px-8">
+    <SectionHeader
+      eyebrow="Interactive Estimator"
+      title="Scope Your Project & Timeline in 30 Seconds"
+      description="Pick your starting point, target platforms, and capabilities to get a realistic delivery estimate—then send the pre-filled brief directly."
+    />
+
+    <div class="mt-8">
+      <ScopeEstimator />
+    </div>
+  </section>
+
+  <!-- Free App Health Check Lead Magnet -->
+  <section class="mx-auto max-w-6xl px-4 pt-16 sm:px-6 lg:px-8">
+    <HealthCheckBanner />
+  </section>
+
   <!-- Flexible Ways to Work Together -->
   <section class="mx-auto max-w-6xl px-4 pt-20 sm:px-6 lg:px-8">
     <SectionHeader
@@ -123,8 +149,10 @@ const accentStyles: Record<string, string> = {
     <div class="mt-8 grid gap-6 lg:grid-cols-3">
       {profile.engagementModels.map((model, idx) => (
         <div
+          data-reveal
+          data-reveal-delay={String(idx * 90)}
           class:list={[
-            'surface-card flex flex-col justify-between rounded-3xl p-6',
+            'surface-card surface-card-interactive flex flex-col justify-between rounded-3xl p-6',
             idx === 0 && 'ring-1 ring-cyan-500/40',
           ]}
         >
@@ -175,8 +203,12 @@ const accentStyles: Record<string, string> = {
     />
 
     <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      {profile.process.map((step) => (
-        <div class="surface-card rounded-3xl p-5 flex flex-col justify-between">
+      {profile.process.map((step, idx) => (
+        <div
+          data-reveal
+          data-reveal-delay={String(idx * 75)}
+          class="surface-card surface-card-interactive rounded-3xl p-5 flex flex-col justify-between"
+        >
           <div>
             <span class="font-mono text-2xl font-bold text-cyan-600/80 dark:text-cyan-400/80">
               {step.step}
@@ -193,6 +225,19 @@ const accentStyles: Record<string, string> = {
           </p>
         </div>
       ))}
+    </div>
+  </section>
+
+  <!-- Buyer FAQ -->
+  <section id="faq" class="mx-auto max-w-4xl px-4 pt-20 sm:px-6 lg:px-8">
+    <SectionHeader
+      eyebrow="Questions Answered"
+      title="Frequently Asked Questions"
+      description="Clear answers on codebase rescue, store publishing, backend APIs, timelines, and collaboration."
+    />
+
+    <div class="mt-8">
+      <FaqAccordion />
     </div>
   </section>
 </BaseLayout>

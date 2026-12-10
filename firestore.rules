@@ -1,0 +1,194 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model — BuildWithAjay (Static Astro Portfolio)
+// ===============================================================
+//
+// Access Model:
+//   Firebase Spark plan, unauthenticated public website visitors.
+//   Both collections operate as strict WRITE-ONLY dropboxes for
+//   browser clients. Reads, queries, updates, and deletes are
+//   completely denied to all client SDK traffic; the site owner
+//   reviews submissions exclusively in the Firebase Console or via
+//   the Firebase Admin SDK.
+//
+// Collection: inquiries
+// Document ID: {inquiryId} (auto-generated via addDoc)
+// Operations: create only (read, update, delete strictly denied)
+// Fields:
+//   - name:       string    (required, raw length 1..120, trimmed length 1..120)
+//   - email:      string    (required, length 5..254, matches ^[^\s@]+@[^\s@]+\.[^\s@]+$)
+//   - topic:      string    (required, length 1..120, non-blank)
+//   - message:    string    (required, length 5..5000, non-blank)
+//   - sourcePage: string    (required, length 1..200, non-blank)
+//   - createdAt:  timestamp (required, must equal request.time / serverTimestamp, immutable)
+//   - userAgent:  string    (optional, length 0..300)
+//
+// Collection: web_crashes
+// Document ID: {crashId} (auto-generated via addDoc)
+// Operations: create only (read, update, delete strictly denied)
+// Fields:
+//   - kind:       string    (required, enum: 'error' | 'unhandledrejection')
+//   - message:    string    (required, length 1..1000)
+//   - pagePath:   string    (required, length 1..300)
+//   - createdAt:  timestamp (required, must equal request.time / serverTimestamp, immutable)
+//   - stack:      string    (optional, length 0..4000)
+//   - source:     string    (optional, length 0..300)
+//   - line:       int       (optional, range 0..1000000)
+//   - col:        int       (optional, range 0..1000000)
+//   - userAgent:  string    (optional, length 0..300)
+//   - viewport:   string    (optional, length 0..40)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Ensure all required fields are present on the incoming document.
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    // Enforce strict schema: reject any unexpected or arbitrary keys.
+    function hasOnlyAllowedFields(data, fields) {
+      return data.keys().hasOnly(fields);
+    }
+
+    // Validate a required string within strict length bounds.
+    function isValidString(val, minLen, maxLen) {
+      return val is string &&
+             val.size() >= minLen &&
+             val.size() <= maxLen;
+    }
+
+    // Validate a required string where trimmed length is within bounds,
+    // while also capping raw length to prevent whitespace-padding DoS.
+    function isValidTrimmedString(val, minLen, maxLen) {
+      return val is string &&
+             val.size() <= maxLen &&
+             val.trim().size() >= minLen &&
+             val.trim().size() <= maxLen;
+    }
+
+    // Validate a required string that is within length bounds and not whitespace-only.
+    function isValidNonBlankString(val, minLen, maxLen) {
+      return isValidString(val, minLen, maxLen) &&
+             val.trim().size() >= 1;
+    }
+
+    // Validate an optional string field: allowed to be absent, otherwise strictly bounded.
+    function isValidOptionalString(data, field, minLen, maxLen) {
+      return !(field in data) ||
+             isValidString(data[field], minLen, maxLen);
+    }
+
+    // Validate an optional integer field: allowed to be absent, otherwise strict int within range.
+    function isValidOptionalInt(data, field, minVal, maxVal) {
+      return !(field in data) ||
+             (data[field] is int &&
+              data[field] >= minVal &&
+              data[field] <= maxVal);
+    }
+
+    // Validate basic email format and RFC 5321 length limits.
+    function isValidEmail(email) {
+      return email is string &&
+             email.size() >= 5 &&
+             email.size() <= 254 &&
+             email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+    }
+
+    // Enforce server-generated timestamp (prevents client backdating/future-dating).
+    function isServerTimestamp(ts) {
+      return ts is timestamp && ts == request.time;
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidInquiry(data) {
+      return hasOnlyAllowedFields(data, [
+               'name',
+               'email',
+               'topic',
+               'message',
+               'sourcePage',
+               'createdAt',
+               'userAgent'
+             ]) &&
+             hasRequiredFields(data, [
+               'name',
+               'email',
+               'topic',
+               'message',
+               'sourcePage',
+               'createdAt'
+             ]) &&
+             isValidTrimmedString(data.name, 1, 120) &&
+             isValidEmail(data.email) &&
+             isValidNonBlankString(data.topic, 1, 120) &&
+             isValidNonBlankString(data.message, 5, 5000) &&
+             isValidNonBlankString(data.sourcePage, 1, 200) &&
+             isServerTimestamp(data.createdAt) &&
+             isValidOptionalString(data, 'userAgent', 0, 300);
+    }
+
+    function isValidWebCrash(data) {
+      return hasOnlyAllowedFields(data, [
+               'kind',
+               'message',
+               'pagePath',
+               'createdAt',
+               'stack',
+               'source',
+               'line',
+               'col',
+               'userAgent',
+               'viewport'
+             ]) &&
+             hasRequiredFields(data, [
+               'kind',
+               'message',
+               'pagePath',
+               'createdAt'
+             ]) &&
+             data.kind is string &&
+             data.kind in ['error', 'unhandledrejection'] &&
+             isValidString(data.message, 1, 1000) &&
+             isValidString(data.pagePath, 1, 300) &&
+             isServerTimestamp(data.createdAt) &&
+             isValidOptionalString(data, 'stack', 0, 4000) &&
+             isValidOptionalString(data, 'source', 0, 300) &&
+             isValidOptionalInt(data, 'line', 0, 1000000) &&
+             isValidOptionalInt(data, 'col', 0, 1000000) &&
+             isValidOptionalString(data, 'userAgent', 0, 300) &&
+             isValidOptionalString(data, 'viewport', 0, 40);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Public contact form lead submissions (WRITE-ONLY dropbox)
+    match /inquiries/{inquiryId} {
+      allow read, update, delete: if false;
+      allow create: if isValidInquiry(request.resource.data);
+    }
+
+    // Automatic browser error / unhandled rejection crash telemetry (WRITE-ONLY dropbox)
+    match /web_crashes/{crashId} {
+      allow read, update, delete: if false;
+      allow create: if isValidWebCrash(request.resource.data);
+    }
+
+    // Default deny-all fallback for all other collections and subcollections
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

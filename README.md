@@ -1,11 +1,12 @@
-# Ajay Kewat — Mobile Product Engineer & Problem Solver
+# BuildWithAjay — Mobile Product Engineer & Problem Solver
 
-A modern, conversion-focused, modular static site built with **Astro 5** and **Tailwind CSS v4**—designed to showcase problem-solving capabilities, services, shipped mobile apps, and technical case studies rather than a traditional resume.
+A modern, conversion-focused, modular static site built with **Astro 5**, **Tailwind CSS v4**, and **Firebase**—designed to showcase problem-solving capabilities, services, shipped mobile apps, and technical case studies.
 
 ## Local Development
 
 ```bash
 npm install
+cp .env.example .env   # Add your Firebase Web App keys
 npm run dev
 ```
 
@@ -17,33 +18,25 @@ npm run build
 npm run preview
 ```
 
-## Scalable Module Architecture
+## Firebase Analytics, Encrypted Lead Vault & Crash Monitoring (Free Spark Plan)
 
-```text
-src/
-├── content.config.ts        # Zod-validated schemas for Projects & Solutions
-├── content/
-│   ├── projects/*.md        # Shipped mobile products (Problem → Solution → Outcome)
-│   └── works/*.md           # Technical problem-solving deep dives
-├── data/
-│   ├── modules.ts           # Central Module Registry (controls nav & footer)
-│   └── profile.ts           # Value proposition, services, process, skills & contact
-├── components/              # Reusable UI (PhoneMockupCard, ProjectCard, Modal, etc.)
-├── layouts/                 # BaseLayout with dark/light theme persistence
-└── pages/
-    ├── index.astro          # Value proposition, services, proof & process
-    ├── services/index.astro # Services, deliverables & engagement models
-    ├── projects/            # Filterable apps showcase + [slug] breakdowns
-    ├── works/               # Filterable engineering solutions + [slug] deep dives
-    └── contact/index.astro  # Direct contact + interactive Project Brief Builder
-```
+1. Create a Firebase project at [console.firebase.google.com](https://console.firebase.google.com/) (enable **Google Analytics** during creation).
+2. Add a **Web App** and copy its config values into `.env` (locally) and **Netlify → Site configuration → Environment variables** (`PUBLIC_FIREBASE_*`, see `.env.example`).
+3. Enable **Cloud Firestore** in Firebase Console and deploy the hardened rules in `firestore.rules`:
+   ```bash
+   npx -y firebase-tools@latest login
+   npx -y firebase-tools@latest use <YOUR_PROJECT_ID>
+   npx -y firebase-tools@latest deploy --only firestore:rules
+   ```
+4. *(Recommended)* Enable **Firebase App Check** (reCAPTCHA v3) in Firebase Console and set `PUBLIC_FIREBASE_RECAPTCHA_SITE_KEY` in `.env` & Netlify to block automated bots from writing to Firestore.
 
-### Adding New Content or Modules
-- **Add a new shipped app**: Create a `.md` file in `src/content/projects/`.
-- **Add a new technical solution**: Create a `.md` file in `src/content/works/`.
-- **Add a new service or engagement model**: Edit `src/data/profile.ts`.
-- **Add a brand-new module** (e.g., `Blog`, `Testimonials`, `Open Source`): Register it in `src/data/modules.ts` and add its route in `src/pages/<module>/index.astro`.
+### What You Get Automatically
+- **Visitor Count & Geography ("How Many & Where")**: Firebase Analytics (GA4) tracks visitor counts, countries, cities, devices, referrers, page views, and conversion events (`project_brief_submitted`, `scope_estimator_sent`, `project_quick_inspect`).
+- **Website Crash Reporting**: Global browser `error` & `unhandledrejection` handlers log crashes to both Firebase Analytics (`exception` / `web_crash`) and the write-only Firestore `web_crashes` collection (deduplicated & rate-limited per session).
+- **Encrypted Form Storage + Email Alerts**: Form submissions are stored in the write-only Firestore `inquiries` collection (TLS 1.3 in transit, AES-256 at rest, zero public read access) and emailed directly via FormSubmit AJAX + Netlify Forms.
 
-## Deployment
+## Deployment (Netlify + 3-Branch Workflow)
 
-Pushing to `master` triggers `.github/workflows/static.yml`, which builds `./dist` with `ASTRO_BASE=/Portfolio` and deploys automatically to GitHub Pages.
+- `development` → active work
+- `uat` → staging/testing
+- `live` → production branch auto-deployed by Netlify (`netlify.toml`)

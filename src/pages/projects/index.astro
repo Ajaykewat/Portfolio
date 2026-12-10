@@ -12,7 +12,7 @@ const categories = ['All', ...Array.from(new Set(projects.map((p) => p.data.cate
 ---
 
 <BaseLayout
-  title={`Projects — ${profile.name}`}
+  title={`Projects — ${profile.brandName}`}
   description="Real-world mobile apps engineered to solve FoodTech, EdTech, Retail, and Logistics challenges across Android and iOS."
 >
   <section class="border-b border-[var(--border-subtle)] hero-glow">
@@ -102,8 +102,8 @@ const categories = ['All', ...Array.from(new Set(projects.map((p) => p.data.cate
         </p>
       </div>
       <a
-        href={withBase('/contact')}
-        class="inline-flex shrink-0 items-center gap-2 rounded-2xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white hover:bg-slate-800 dark:bg-cyan-400 dark:text-slate-950 dark:hover:bg-cyan-300 transition-colors"
+        href={withBase('/contact#project-brief')}
+        class="btn-shimmer inline-flex shrink-0 items-center gap-2 rounded-2xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white hover:bg-slate-800 dark:bg-cyan-400 dark:text-slate-950 dark:hover:bg-cyan-300 transition-colors"
       >
         <span>Start a Project</span>
         <Icon name="arrow-right" class="w-4 h-4" />
