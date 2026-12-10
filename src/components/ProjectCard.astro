@@ -1,0 +1,114 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { withBase } from '@lib/paths';
+import Icon from './Icon.astro';
+import PhoneMockupCard from './PhoneMockupCard.astro';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  compact?: boolean;
+}
+
+const { project, compact = false } = Astro.props;
+const { data, id } = project;
+const detailHref = withBase(`/projects/${id}`);
+
+const modalPayload = JSON.stringify({
+  id,
+  title: data.title,
+  tagline: data.tagline,
+  problemSolved: data.problemSolved,
+  summary: data.summary,
+  category: data.category,
+  outcome: data.outcome,
+  status: data.status,
+  platforms: data.platforms,
+  techStack: data.techStack,
+  highlights: data.highlights,
+  detailHref,
+});
+---
+
+<article
+  data-project-card
+  data-category={data.category}
+  data-search={`${data.title} ${data.tagline} ${data.problemSolved} ${data.summary} ${data.techStack.join(' ')} ${data.category}`.toLowerCase()}
+  class="group surface-card surface-card-interactive flex flex-col overflow-hidden rounded-3xl p-4"
+>
+  <!-- Mobile App Device Preview -->
+  <a href={detailHref} class="block focus:outline-none">
+    <PhoneMockupCard
+      appLabel={data.mockup.appLabel}
+      screenTitle={data.mockup.screenTitle}
+      metricLabel={data.mockup.metricLabel}
+      metricValue={data.mockup.metricValue}
+      statusPill={data.mockup.statusPill}
+      items={data.mockup.items}
+      accent={data.accent}
+      compact={compact}
+    />
+  </a>
+
+  <!-- Card Metadata & Problem-Solution Copy -->
+  <div class="flex flex-1 flex-col pt-4 px-1">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <span class="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] px-2.5 py-0.5 font-mono text-[11px] font-medium text-cyan-700 dark:text-cyan-300">
+        {data.category}
+      </span>
+      <div class="flex items-center gap-1.5">
+        {data.platforms.map((platform) => (
+          <span class="inline-flex items-center gap-1 rounded-md bg-[var(--bg-surface-elevated)] px-2 py-0.5 font-mono text-[10px] text-[var(--text-muted)]">
+            <Icon name="smartphone" class="w-3 h-3" />
+            {platform}
+          </span>
+        ))}
+      </div>
+    </div>
+
+    <h3 class="mt-3 font-display text-lg font-bold text-[var(--text-primary)] group-hover:text-cyan-600 dark:group-hover:text-cyan-300 transition-colors">
+      <a href={detailHref}>{data.title}</a>
+    </h3>
+
+    <p class="mt-1.5 text-xs font-medium text-amber-700 dark:text-amber-300/90">
+      Problem: {data.problemSolved}
+    </p>
+
+    <p class="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)] line-clamp-2">
+      {data.summary}
+    </p>
+
+    <!-- Tech Stack Pills -->
+    <div class="mt-4 flex flex-wrap gap-1.5">
+      {data.techStack.slice(0, 4).map((tech) => (
+        <span class="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-secondary)]">
+          {tech}
+        </span>
+      ))}
+      {data.techStack.length > 4 && (
+        <span class="rounded-lg px-2 py-0.5 font-mono text-[11px] text-[var(--text-muted)]">
+          +{data.techStack.length - 4}
+        </span>
+      )}
+    </div>
+
+    <!-- Actions Footer -->
+    <div class="mt-5 flex items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3.5">
+      <button
+        type="button"
+        data-open-project-modal={modalPayload}
+        class="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:border-cyan-500/40 hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+      >
+        <Icon name="eye" class="w-3.5 h-3.5" />
+        <span>Quick Inspect</span>
+      </button>
+
+      <a
+        href={detailHref}
+        class="inline-flex items-center gap-1 text-xs font-semibold text-cyan-700 dark:text-cyan-400 hover:underline"
+      >
+        <span>See Solution</span>
+        <Icon name="arrow-right" class="w-3.5 h-3.5" />
+      </a>
+    </div>
+  </div>
+</article>

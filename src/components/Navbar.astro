@@ -1,0 +1,146 @@
+---
+import { navModules } from '@data/modules';
+import { profile } from '@data/profile';
+import { isActivePath, withBase } from '@lib/paths';
+import Icon from './Icon.astro';
+
+const currentPath = Astro.url.pathname;
+---
+
+<header class="sticky top-0 z-40 glass-bar">
+  <div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
+    <!-- Brand -->
+    <a
+      href={withBase('/')}
+      class="group flex items-center gap-3 text-[var(--text-primary)] focus:outline-none"
+    >
+      <span class="relative flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-xs font-bold tracking-tight text-white ring-1 ring-cyan-500/40 transition-transform duration-200 group-hover:scale-105">
+        <span class="bg-gradient-to-tr from-cyan-400 to-indigo-400 bg-clip-text text-transparent font-display text-sm font-bold">
+          {profile.initials}
+        </span>
+      </span>
+      <div class="leading-tight">
+        <div class="font-display text-sm font-bold tracking-tight">{profile.name}</div>
+        <div class="font-mono text-[11px] text-[var(--text-muted)]">Mobile Product Engineer</div>
+      </div>
+    </a>
+
+    <!-- Desktop Navigation -->
+    <nav aria-label="Primary Navigation" class="hidden md:flex items-center gap-1 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)]/80 p-1">
+      {navModules.map((mod) => {
+        const active = isActivePath(currentPath, mod.href);
+        return (
+          <a
+            href={withBase(mod.href)}
+            aria-current={active ? 'page' : undefined}
+            class:list={[
+              'rounded-full px-3.5 py-1.5 text-sm font-medium transition-all duration-150',
+              active
+                ? 'bg-slate-900 text-white dark:bg-cyan-400/15 dark:text-cyan-300 dark:ring-1 dark:ring-cyan-400/30 shadow-xs'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)]',
+            ]}
+          >
+            {mod.label}
+          </a>
+        );
+      })}
+    </nav>
+
+    <!-- Actions -->
+    <div class="flex items-center gap-2">
+      <button
+        type="button"
+        id="theme-toggle"
+        aria-label="Toggle color theme"
+        class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+      >
+        <span class="hidden dark:inline-flex" aria-hidden="true">
+          <Icon name="sun" class="w-4 h-4 text-amber-300" />
+        </span>
+        <span class="inline-flex dark:hidden" aria-hidden="true">
+          <Icon name="moon" class="w-4 h-4 text-indigo-600" />
+        </span>
+      </button>
+
+      <a
+        href={withBase('/contact')}
+        class="hidden sm:inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800 dark:bg-cyan-400 dark:text-slate-950 dark:hover:bg-cyan-300 transition-colors"
+      >
+        <span>Start a Project</span>
+        <Icon name="arrow-right" class="w-3.5 h-3.5" />
+      </a>
+
+      <!-- Mobile menu toggle -->
+      <button
+        type="button"
+        id="mobile-menu-toggle"
+        aria-label="Open navigation menu"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        class="inline-flex md:hidden h-9 w-9 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] cursor-pointer"
+      >
+        <span id="mobile-icon-open"><Icon name="menu" class="w-5 h-5" /></span>
+        <span id="mobile-icon-close" class="hidden"><Icon name="x" class="w-5 h-5" /></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Navigation Panel -->
+  <div
+    id="mobile-menu"
+    class="hidden md:hidden border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 pb-5 pt-3 shadow-lg"
+  >
+    <nav aria-label="Mobile Navigation" class="flex flex-col gap-1">
+      {navModules.map((mod) => {
+        const active = isActivePath(currentPath, mod.href);
+        return (
+          <a
+            href={withBase(mod.href)}
+            aria-current={active ? 'page' : undefined}
+            class:list={[
+              'flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors',
+              active
+                ? 'bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 font-semibold'
+                : 'text-[var(--text-secondary)] hover:bg-[var(--bg-surface-elevated)] hover:text-[var(--text-primary)]',
+            ]}
+          >
+            <span>{mod.label}</span>
+            <span class="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+              {mod.badge}
+            </span>
+          </a>
+        );
+      })}
+    </nav>
+  </div>
+</header>
+
+<script is:inline>
+  (() => {
+    const toggleBtn = document.getElementById('theme-toggle');
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', () => {
+        const root = document.documentElement;
+        const isDark = root.classList.toggle('dark');
+        try {
+          localStorage.setItem('ak-theme', isDark ? 'dark' : 'light');
+        } catch (_) {}
+      });
+    }
+
+    const menuBtn = document.getElementById('mobile-menu-toggle');
+    const menuPanel = document.getElementById('mobile-menu');
+    const iconOpen = document.getElementById('mobile-icon-open');
+    const iconClose = document.getElementById('mobile-icon-close');
+
+    if (menuBtn && menuPanel) {
+      menuBtn.addEventListener('click', () => {
+        const expanded = menuBtn.getAttribute('aria-expanded') === 'true';
+        menuBtn.setAttribute('aria-expanded', String(!expanded));
+        menuPanel.classList.toggle('hidden');
+        iconOpen?.classList.toggle('hidden');
+        iconClose?.classList.toggle('hidden');
+      });
+    }
+  })();
+</script>

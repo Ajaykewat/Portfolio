@@ -1,0 +1,94 @@
+---
+import { navModules } from '@data/modules';
+import { profile } from '@data/profile';
+import { withBase } from '@lib/paths';
+import Icon from './Icon.astro';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="mt-24 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]/70">
+  <div class="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
+    <div class="grid gap-10 md:grid-cols-12">
+      <!-- Brand Summary -->
+      <div class="md:col-span-5 space-y-4">
+        <div class="flex items-center gap-3">
+          <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-sm font-bold text-cyan-400 ring-1 ring-cyan-500/30 font-display">
+            {profile.initials}
+          </span>
+          <div>
+            <p class="font-display text-base font-bold text-[var(--text-primary)]">{profile.name}</p>
+            <p class="font-mono text-xs text-[var(--text-muted)]">{profile.role}</p>
+          </div>
+        </div>
+        <p class="max-w-sm text-sm leading-relaxed text-[var(--text-secondary)]">
+          Turning messy business problems into fast, store-ready mobile apps—built end-to-end for real users and measurable outcomes.
+        </p>
+        <div class="flex items-center gap-2 text-xs text-[var(--text-muted)]">
+          <Icon name="map-pin" class="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
+          <span>{profile.contact.location}</span>
+        </div>
+      </div>
+
+      <!-- Navigation -->
+      <div class="md:col-span-3 space-y-3">
+        <p class="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+          Explore
+        </p>
+        <ul class="space-y-2 text-sm">
+          {navModules.map((mod) => (
+            <li>
+              <a
+                href={withBase(mod.href)}
+                class="text-[var(--text-secondary)] hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors"
+              >
+                {mod.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <!-- Direct Contact -->
+      <div class="md:col-span-4 space-y-3">
+        <p class="font-mono text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+          Work With Me
+        </p>
+        <div class="flex flex-col gap-2.5 text-sm">
+          <a
+            href={`mailto:${profile.contact.email}`}
+            class="inline-flex items-center gap-2.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors"
+          >
+            <Icon name="mail" class="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
+            <span>{profile.contact.email}</span>
+          </a>
+        </div>
+        <div class="flex items-center gap-2 pt-2">
+          <a
+            href={profile.contact.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="GitHub profile"
+            class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] transition-colors"
+          >
+            <Icon name="github" class="w-4 h-4" />
+          </a>
+          <a
+            href={profile.contact.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="LinkedIn profile"
+            class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] transition-colors"
+          >
+            <Icon name="linkedin" class="w-4 h-4" />
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-10 flex flex-col items-start justify-between gap-3 border-t border-[var(--border-subtle)] pt-6 text-xs text-[var(--text-muted)] sm:flex-row sm:items-center">
+      <p>&copy; {year} {profile.name}. All rights reserved.</p>
+      <p class="font-mono">Mobile Product Engineering &middot; {profile.contact.location}</p>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,176 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg-page: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-surface-elevated: #f1f5f9;
+  --bg-glass: rgba(255, 255, 255, 0.82);
+  --border-subtle: rgba(15, 23, 42, 0.09);
+  --border-strong: rgba(15, 23, 42, 0.18);
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --accent-primary: #0891b2;
+  --accent-secondary: #4f46e5;
+  --grid-line: rgba(15, 23, 42, 0.045);
+  --card-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 32px -12px rgba(15, 23, 42, 0.08);
+  --card-shadow-hover: 0 4px 12px rgba(15, 23, 42, 0.06), 0 20px 40px -16px rgba(8, 145, 178, 0.16);
+}
+
+.dark {
+  --bg-page: #070b14;
+  --bg-surface: #0e1526;
+  --bg-surface-elevated: #141e33;
+  --bg-glass: rgba(11, 17, 32, 0.78);
+  --border-subtle: rgba(148, 163, 184, 0.13);
+  --border-strong: rgba(148, 163, 184, 0.25);
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --accent-primary: #22d3ee;
+  --accent-secondary: #818cf8;
+  --grid-line: rgba(148, 163, 184, 0.06);
+  --card-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 16px 40px -20px rgba(0, 0, 0, 0.65);
+  --card-shadow-hover: 0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 24px 48px -18px rgba(34, 211, 238, 0.18);
+}
+
+@layer base {
+  html {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: 'Space Grotesk', 'Plus Jakarta Sans', system-ui, sans-serif;
+    letter-spacing: -0.02em;
+  }
+
+  code, pre, .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+}
+
+/* Subtle engineering grid background */
+.bg-grid-pattern {
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* Bento & Editorial surface cards */
+.surface-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--card-shadow);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+.surface-card-interactive:hover {
+  transform: translateY(-3px);
+  border-color: var(--border-strong);
+  box-shadow: var(--card-shadow-hover);
+}
+
+.glass-bar {
+  background-color: var(--bg-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+/* Editorial prose styling for markdown case studies */
+.prose-editorial h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-top: 2.25rem;
+  margin-bottom: 0.85rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.prose-editorial h3 {
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.prose-editorial p {
+  color: var(--text-secondary);
+  line-height: 1.8;
+  margin-bottom: 1.1rem;
+  font-size: 1.02rem;
+}
+
+.prose-editorial ul {
+  list-style: none;
+  padding-left: 0;
+  margin-bottom: 1.4rem;
+  display: grid;
+  gap: 0.7rem;
+}
+
+.prose-editorial li {
+  position: relative;
+  padding-left: 1.5rem;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+
+.prose-editorial li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.65rem;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 9999px;
+  background: var(--accent-primary);
+}
+
+.prose-editorial strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+/* Subtle hero radial aura */
+.hero-glow {
+  background:
+    radial-gradient(650px circle at 15% 10%, rgba(6, 182, 212, 0.14), transparent 60%),
+    radial-gradient(600px circle at 85% 20%, rgba(99, 102, 241, 0.13), transparent 60%);
+}
+
+.dark .hero-glow {
+  background:
+    radial-gradient(700px circle at 15% 8%, rgba(34, 211, 238, 0.16), transparent 58%),
+    radial-gradient(650px circle at 85% 18%, rgba(129, 140, 248, 0.16), transparent 58%);
+}
+
+/* Phone device bezel */
+.phone-frame {
+  background: linear-gradient(155deg, #1e293b 0%, #090d16 100%);
+  box-shadow:
+    0 20px 40px -15px rgba(2, 6, 23, 0.55),
+    0 0 0 1px rgba(148, 163, 184, 0.25) inset;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .surface-card,
+  .surface-card-interactive:hover {
+    transition: none;
+    transform: none;
+  }
+}

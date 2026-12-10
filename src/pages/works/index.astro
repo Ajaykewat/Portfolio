@@ -1,0 +1,102 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import WorkCard from '@components/WorkCard.astro';
+import Icon from '@components/Icon.astro';
+import { profile } from '@data/profile';
+import { withBase } from '@lib/paths';
+
+const works = (await getCollection('works')).sort((a, b) => a.data.order - b.data.order);
+const workTypes = ['All', ...Array.from(new Set(works.map((w) => w.data.workType)))];
+---
+
+<BaseLayout
+  title={`Solutions & Case Studies — ${profile.name}`}
+  description="Technical problem-solving breakdowns covering app store launches, real-time payments, cross-platform UI systems, and .NET MVC/SQL integration."
+>
+  <section class="border-b border-[var(--border-subtle)] hero-glow">
+    <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
+      <p class="inline-flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-indigo-600 dark:text-indigo-400">
+        <span class="h-1.5 w-1.5 rounded-full bg-indigo-500"></span>
+        <span>Engineering Solutions</span>
+      </p>
+      <h1 class="mt-3 font-display text-3xl font-bold tracking-tight text-[var(--text-primary)] sm:text-4xl">
+        How I Solve Hard Mobile &amp; Backend Bottlenecks
+      </h1>
+      <p class="mt-3 max-w-2xl text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+        Deep-dive technical breakdowns showing how I approach store launches, payment reliability, cross-platform UI polish, and full-stack API performance.
+      </p>
+
+      <div class="mt-8 flex flex-wrap gap-2" role="tablist" aria-label="Filter solutions by discipline">
+        {workTypes.map((type, idx) => (
+          <button
+            type="button"
+            role="tab"
+            aria-selected={idx === 0 ? 'true' : 'false'}
+            data-filter-work={type}
+            class:list={[
+              'rounded-full px-4 py-1.5 font-mono text-xs font-medium transition-all cursor-pointer border',
+              idx === 0
+                ? 'border-indigo-500/40 bg-slate-900 text-white dark:bg-indigo-400 dark:text-slate-950'
+                : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]',
+            ]}
+          >
+            {type}
+          </button>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-4 pt-12 sm:px-6 lg:px-8">
+    <div class="grid gap-6 md:grid-cols-2">
+      {works.map((work) => (
+        <WorkCard work={work} />
+      ))}
+    </div>
+
+    <div class="surface-card mt-14 rounded-3xl p-6 sm:p-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <p class="font-display text-lg font-bold text-[var(--text-primary)]">
+          Dealing with one of these bottlenecks right now?
+        </p>
+        <p class="mt-1 text-sm text-[var(--text-secondary)]">
+          Reach out and tell me what's slowing your release down—let's fix it cleanly.
+        </p>
+      </div>
+      <a
+        href={withBase('/contact')}
+        class="inline-flex shrink-0 items-center gap-2 rounded-2xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white hover:bg-slate-800 dark:bg-cyan-400 dark:text-slate-950 dark:hover:bg-cyan-300 transition-colors"
+      >
+        <span>Book a Fix / Sprint</span>
+        <Icon name="arrow-right" class="w-4 h-4" />
+      </a>
+    </div>
+  </section>
+
+  <script is:inline>
+    (() => {
+      const buttons = Array.from(document.querySelectorAll('[data-filter-work]'));
+      const cards = Array.from(document.querySelectorAll('[data-work-card]'));
+
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const selected = btn.getAttribute('data-filter-work') || 'All';
+
+          buttons.forEach((b) => {
+            const isActive = b === btn;
+            b.setAttribute('aria-selected', String(isActive));
+            b.className = isActive
+              ? 'rounded-full px-4 py-1.5 font-mono text-xs font-medium transition-all cursor-pointer border border-indigo-500/40 bg-slate-900 text-white dark:bg-indigo-400 dark:text-slate-950'
+              : 'rounded-full px-4 py-1.5 font-mono text-xs font-medium transition-all cursor-pointer border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]';
+          });
+
+          cards.forEach((card) => {
+            const wt = card.getAttribute('data-work-type') || '';
+            card.classList.toggle('hidden', selected !== 'All' && wt !== selected);
+          });
+        });
+      });
+    })();
+  </script>
+</BaseLayout>

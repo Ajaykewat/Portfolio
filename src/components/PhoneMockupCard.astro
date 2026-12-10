@@ -1,0 +1,123 @@
+---
+interface Props {
+  appLabel: string;
+  screenTitle: string;
+  metricLabel: string;
+  metricValue: string;
+  statusPill: string;
+  items: string[];
+  accent?: 'cyan' | 'indigo' | 'emerald' | 'amber' | 'rose' | 'violet';
+  compact?: boolean;
+}
+
+const {
+  appLabel,
+  screenTitle,
+  metricLabel,
+  metricValue,
+  statusPill,
+  items,
+  accent = 'cyan',
+  compact = false,
+} = Astro.props;
+
+const accentStyles: Record<string, { gradient: string; badge: string; dot: string; glow: string }> = {
+  cyan: {
+    gradient: 'from-cyan-500/25 via-sky-500/10 to-transparent',
+    badge: 'bg-cyan-400/15 text-cyan-300 border-cyan-400/30',
+    dot: 'bg-cyan-400',
+    glow: 'from-cyan-500/20 to-indigo-500/10',
+  },
+  indigo: {
+    gradient: 'from-indigo-500/25 via-blue-500/10 to-transparent',
+    badge: 'bg-indigo-400/15 text-indigo-300 border-indigo-400/30',
+    dot: 'bg-indigo-400',
+    glow: 'from-indigo-500/20 to-cyan-500/10',
+  },
+  emerald: {
+    gradient: 'from-emerald-500/25 via-teal-500/10 to-transparent',
+    badge: 'bg-emerald-400/15 text-emerald-300 border-emerald-400/30',
+    dot: 'bg-emerald-400',
+    glow: 'from-emerald-500/20 to-cyan-500/10',
+  },
+  amber: {
+    gradient: 'from-amber-500/25 via-orange-500/10 to-transparent',
+    badge: 'bg-amber-400/15 text-amber-300 border-amber-400/30',
+    dot: 'bg-amber-400',
+    glow: 'from-amber-500/20 to-rose-500/10',
+  },
+  rose: {
+    gradient: 'from-rose-500/25 via-pink-500/10 to-transparent',
+    badge: 'bg-rose-400/15 text-rose-300 border-rose-400/30',
+    dot: 'bg-rose-400',
+    glow: 'from-rose-500/20 to-amber-500/10',
+  },
+  violet: {
+    gradient: 'from-violet-500/25 via-purple-500/10 to-transparent',
+    badge: 'bg-violet-400/15 text-violet-300 border-violet-400/30',
+    dot: 'bg-violet-400',
+    glow: 'from-violet-500/20 to-indigo-500/10',
+  },
+};
+
+const style = accentStyles[accent] ?? accentStyles.cyan;
+---
+
+<div
+  class:list={[
+    'relative overflow-hidden rounded-2xl bg-gradient-to-br border border-[var(--border-subtle)] flex items-end justify-center px-5 pt-5',
+    style.glow,
+    compact ? 'h-52' : 'h-60',
+  ]}
+>
+  <!-- Subtle ambient dot grid inside stage -->
+  <div class="pointer-events-none absolute inset-0 bg-grid-pattern opacity-60"></div>
+
+  <!-- CSS Phone Device Frame -->
+  <div
+    class:list={[
+      'phone-frame relative z-10 w-full max-w-[235px] rounded-t-[26px] border-x-[4px] border-t-[4px] border-slate-700/80 p-2.5 pb-3 text-slate-100 transition-transform duration-300 group-hover:-translate-y-1.5',
+      compact ? 'h-[192px]' : 'h-[214px]',
+    ]}
+  >
+    <!-- Dynamic Island & Status Bar -->
+    <div class="mb-2 flex items-center justify-between px-1.5 text-[9px] font-mono text-slate-400">
+      <span>9:41</span>
+      <span class="h-2.5 w-12 rounded-full bg-black/90 ring-1 ring-slate-700/70"></span>
+      <span class="flex items-center gap-1">
+        <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+        <span>5G</span>
+      </span>
+    </div>
+
+    <!-- App Screen Content -->
+    <div class={`rounded-2xl bg-gradient-to-b ${style.gradient} bg-slate-900/95 p-2.5 ring-1 ring-white/10`}>
+      <div class="flex items-center justify-between gap-2">
+        <span class="font-mono text-[9px] uppercase tracking-wider text-slate-400 truncate">
+          {appLabel}
+        </span>
+        <span class={`inline-flex items-center gap-1 rounded-full border px-1.5 py-0.5 text-[8px] font-medium ${style.badge}`}>
+          <span class={`h-1 w-1 rounded-full ${style.dot}`}></span>
+          {statusPill}
+        </span>
+      </div>
+
+      <div class="mt-1.5 flex items-baseline justify-between gap-2">
+        <p class="font-display text-xs font-semibold text-white truncate">{screenTitle}</p>
+        <div class="text-right shrink-0">
+          <span class="block font-mono text-[8px] uppercase text-slate-400">{metricLabel}</span>
+          <span class="font-display text-xs font-bold text-white">{metricValue}</span>
+        </div>
+      </div>
+
+      <div class="mt-2.5 space-y-1.5">
+        {items.slice(0, 3).map((item) => (
+          <div class="flex items-center gap-2 rounded-lg bg-slate-800/75 px-2 py-1 text-[10px] text-slate-200 ring-1 ring-white/5">
+            <span class={`h-1.5 w-1.5 shrink-0 rounded-full ${style.dot}`}></span>
+            <span class="truncate">{item}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</div>
