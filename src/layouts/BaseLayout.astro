@@ -104,12 +104,15 @@ const {
             target.tagName === 'TEXTAREA' ||
             target.isContentEditable);
 
-        // Disable right-click context menu ("Inspect", "View Page Source")
-        document.addEventListener('contextmenu', (e) => {
-          if (!isEditable(e.target)) {
+        // Disable right-click context menu everywhere, including text inputs ("Inspect", "View Page Source")
+        // Keyboard editing shortcuts (Ctrl+C/V/X/A/Z) remain enabled inside editable fields.
+        document.addEventListener(
+          'contextmenu',
+          (e) => {
             e.preventDefault();
-          }
-        });
+          },
+          true
+        );
 
         // Disable drag-copying images/elements
         document.addEventListener('dragstart', (e) => {
