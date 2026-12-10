@@ -167,7 +167,11 @@ export function initFirebaseTelemetry(): void {
     reportWebCrash,
   };
 
-  if (!isFirebaseConfigured()) return;
+  const isLocal =
+    window.location.hostname === 'localhost' ||
+    window.location.hostname === '127.0.0.1';
+
+  if (!isFirebaseConfigured() || isLocal) return;
 
   // 1. Firebase Performance Monitoring (Free — FCP, page load times, HTTPS latency)
   void getFirebasePerformance();

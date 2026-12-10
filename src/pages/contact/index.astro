@@ -326,79 +326,125 @@ const inquiryTopics = [
         if (submitBtn) submitBtn.disabled = true;
         if (submitLabel) submitLabel.textContent = 'Sending Brief...';
 
-        let delivered = false;
         const isLocal =
           window.location.hostname === 'localhost' ||
           window.location.hostname === '127.0.0.1';
 
-        // 1. Save encrypted lead to Firebase Cloud Firestore (`inquiries` collection) + track Analytics
-        try {
-          if (window.__bwaTelemetry && typeof window.__bwaTelemetry.saveInquiryToFirestore === 'function') {
-            const savedToFirebase = await window.__bwaTelemetry.saveInquiryToFirestore({
-              name,
-              email,
-              topic,
-              message,
-              sourcePage: window.location.pathname,
-            });
-            if (savedToFirebase) delivered = true;
-          }
-        } catch (_) {}
-
-        // 2. Capture in Netlify Forms when running on Netlify
-        if (!isLocal) {
-          try {
-            const netlifyPayload = new URLSearchParams({
-              'form-name': 'project-inquiry',
-              topic,
-              name,
-              email,
-              message,
-            });
-            const netRes = await fetch('/', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-              body: netlifyPayload.toString(),
-            });
-            if (netRes.ok) delivered = true;
-          } catch (_) {}
+        // Never send test emails or write test leads from localhost
+        if (isLocal) {
+          if (submitBtn) submitBtn.disabled = false;
+          if (submitLabel) submitLabel.textContent = 'Send Project Brief';
+          showStatus(
+            'Local preview detected — form emails and lead logging are disabled on localhost and run automatically on your live site (buildwithajay.netlify.app).',
+            'success'
+          );
+          return;
         }
 
-        // 3. Send instant email to recipient inbox via FormSubmit AJAX (works on Netlify & localhost)
-        try {
-          const emailRes = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(recipient)}`, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              Accept: 'application/json',
-            },
-            body: JSON.stringify({
-              _subject: subject,
-              _replyto: email,
-              _template: 'table',
-              _captcha: 'false',
-              Topic: topic,
-              Name: name,
-              Email: email,
-              Message: message,
-            }),
-          });
-          if (emailRes.ok) delivered = true;
-        } catch (_) {}
+        const tasks = [];
+
+        // 1. Save encrypted lead to Firebase Cloud Firestore (`inquiries` collection) + track Analytics
+        tasks.push(
+          (async () => {
+            try {
+              if (window.__bwaTelemetry && typeof window.__bwaTelemetry.saveInquiryToFirestore === 'function') {
+                const ok = await window.__bwaTelemetry.saveInquiryToFirestore({
+                  name,
+                  email,
+                  topic,
+                  message,
+                  sourcePage: window.location.pathname,
+                });
+                return { channel: 'firebase', ok: Boolean(ok) };
+              }
+            } catch (_) {}
+            return { channel: 'firebase', ok: false };
+          })()
+        );
+
+        // 2. Submit to Netlify Forms (native, fast, triggers Netlify Email Notification)
+        tasks.push(
+          (async () => {
+            try {
+              const netlifyPayload = new URLSearchParams({
+                'form-name': 'project-inquiry',
+                'bot-field': '',
+                topic,
+                name,
+                email,
+                message,
+              });
+              const netRes = await fetch('/__forms.html', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: netlifyPayload.toString(),
+              });
+              return { channel: 'netlify', ok: netRes.ok };
+            } catch (_) {
+              return { channel: 'netlify', ok: false };
+            }
+          })()
+        );
+
+        // 3. Direct email via FormSubmit AJAX (live domain only)
+        tasks.push(
+          (async () => {
+            try {
+              const controller = new AbortController();
+              const timer = setTimeout(() => controller.abort(), 20000);
+              const emailRes = await fetch(`https://formsubmit.co/ajax/${recipient}`, {
+                method: 'POST',
+                signal: controller.signal,
+                headers: {
+                  'Content-Type': 'application/json',
+                  Accept: 'application/json',
+                },
+                body: JSON.stringify({
+                  _subject: subject,
+                  _replyto: email,
+                  _template: 'table',
+                  _captcha: 'false',
+                  Topic: topic,
+                  Name: name,
+                  Email: email,
+                  Message: message,
+                }),
+              });
+              clearTimeout(timer);
+              const data = await emailRes.json().catch(() => ({}));
+              const successFlag = data && (data.success === true || data.success === 'true');
+              const needsActivation =
+                data && typeof data.message === 'string' && /activation/i.test(data.message);
+              return { channel: 'formsubmit', ok: Boolean(emailRes.ok && successFlag), needsActivation };
+            } catch (_) {
+              return { channel: 'formsubmit', ok: false, needsActivation: false };
+            }
+          })()
+        );
+
+        const results = await Promise.all(tasks);
+        const emailDelivered = results.some((r) => (r.channel === 'formsubmit' || r.channel === 'netlify') && r.ok);
+        const firebaseSaved = results.some((r) => r.channel === 'firebase' && r.ok);
+        const activationPending = results.some((r) => r.needsActivation);
 
         if (submitBtn) submitBtn.disabled = false;
         if (submitLabel) submitLabel.textContent = 'Send Project Brief';
 
-        if (delivered) {
+        if (emailDelivered || firebaseSaved) {
           form.reset();
           selectTopicPill(pills[0]?.getAttribute('data-topic-pill') || '');
           showStatus(
             `Message sent! Your brief has been delivered to ${recipient}. I'll get back to you shortly.`,
             'success'
           );
+        } else if (activationPending) {
+          showStatus(
+            `Almost ready! Please check ${recipient} and click the one-time "Activate Form" link from FormSubmit, then submit again.`,
+            'error'
+          );
         } else {
           showStatus(
-            `Could not submit automatically right now (check your network connection). Please click "Copy Brief" and email ${recipient} directly.`,
+            `Could not send automatically right now. Please click "Copy Brief" or email ${recipient} directly so your message isn't missed.`,
             'error'
           );
         }
